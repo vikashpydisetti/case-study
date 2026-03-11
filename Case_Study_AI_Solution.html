@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Native Case Study — Commercial Insurance Unification Platform</title>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --p: #6366f1; --p-light: #eef2ff; --p-dark: #4338ca;
+            --g: #10b981; --g-light: #d1fae5; --g-dark: #065f46;
+            --b: #3b82f6; --b-light: #dbeafe; --b-dark: #1d4ed8;
+            --o: #f59e0b; --o-light: #fef3c7; --o-dark: #92400e;
+            --r: #ef4444; --r-light: #fee2e2; --r-dark: #991b1b;
+            --c: #06b6d4; --c-light: #cffafe; --c-dark: #155e75;
+            --pk: #ec4899; --pk-light: #fce7f3;
+            --g50: #f9fafb; --g100: #f3f4f6; --g200: #e5e7eb; --g300: #d1d5db;
+            --g400: #9ca3af; --g500: #6b7280; --g600: #4b5563; --g700: #374151; --g800: #1f2937; --g900: #111827;
+            --radius: 14px;
+            --sh: 0 4px 6px -1px rgba(0,0,0,0.06), 0 2px 4px -2px rgba(0,0,0,0.04);
+            --sh-lg: 0 10px 25px -5px rgba(0,0,0,0.08);
+            --sh-xl: 0 20px 40px -8px rgba(0,0,0,0.12);
+        }
+        html { scroll-behavior: smooth; font-size: 16px; }
+        body { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif; line-height: 1.72; color: var(--g800); background: var(--g50); }
+
+        /* ===== HERO ===== */
+        .hero { background: linear-gradient(135deg, #0f0b2e 0%, #1e1554 30%, #312e81 60%, #4f46e5 100%); color: #fff; padding: 64px 0 52px; position: relative; overflow: hidden; }
+        .hero::before { content: ''; position: absolute; top: -200px; right: -100px; width: 500px; height: 500px; background: radial-gradient(circle, rgba(99,102,241,0.2) 0%, transparent 70%); border-radius: 50%; }
+        .hero::after { content: ''; position: absolute; bottom: -150px; left: 10%; width: 400px; height: 400px; background: radial-gradient(circle, rgba(16,185,129,0.15) 0%, transparent 70%); border-radius: 50%; }
+        .hero-inner { max-width: 980px; margin: 0 auto; padding: 0 32px; position: relative; z-index: 1; }
+        .hero-badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); padding: 6px 16px; border-radius: 24px; font-size: 0.82rem; letter-spacing: 0.5px; margin-bottom: 20px; }
+        .hero-badge .ai-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; animation: pulse 2s infinite; }
+        @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+        .hero h1 { font-size: 2.5rem; font-weight: 800; line-height: 1.18; margin-bottom: 14px; }
+        .hero h1 .ai-text { background: linear-gradient(90deg, #a78bfa, #818cf8, #34d399); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .hero .subtitle { font-size: 1.1rem; color: rgba(255,255,255,0.75); margin-bottom: 28px; max-width: 640px; }
+        .hero-meta { display: flex; gap: 28px; flex-wrap: wrap; font-size: 0.88rem; color: rgba(255,255,255,0.65); }
+        .hero-meta span { display: flex; align-items: center; gap: 6px; }
+
+        /* ===== NAV ===== */
+        .nav { background: #fff; border-bottom: 1px solid var(--g200); position: sticky; top: 0; z-index: 100; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+        .nav-inner { max-width: 980px; margin: 0 auto; padding: 0 32px; display: flex; gap: 2px; overflow-x: auto; }
+        .nav-inner::-webkit-scrollbar { height: 0; }
+        .nav-link { display: flex; align-items: center; gap: 6px; padding: 13px 14px; font-size: 0.83rem; font-weight: 500; color: var(--g500); text-decoration: none; white-space: nowrap; border-bottom: 2.5px solid transparent; transition: 0.2s; }
+        .nav-link:hover { color: var(--p); } .nav-link.active { color: var(--p); border-bottom-color: var(--p); }
+
+        /* ===== CONTAINER ===== */
+        .container { max-width: 980px; margin: 0 auto; padding: 44px 32px 80px; }
+
+        /* ===== SECTION ===== */
+        .section { margin-bottom: 60px; scroll-margin-top: 65px; }
+        .sec-head { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; padding-bottom: 16px; border-bottom: 2px solid var(--g200); }
+        .sec-icon { width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .sec-icon svg { width: 24px; height: 24px; }
+        .sec-head h2 { font-size: 1.5rem; font-weight: 700; color: var(--g900); }
+        .sec-head .badge { margin-left: auto; background: var(--g100); color: var(--g600); padding: 4px 12px; border-radius: 16px; font-size: 0.76rem; font-weight: 600; }
+
+        h3 { font-size: 1.2rem; font-weight: 700; color: var(--g900); margin: 30px 0 12px; }
+        h4 { font-size: 1.02rem; font-weight: 600; color: var(--g700); margin: 20px 0 10px; }
+        p { margin-bottom: 13px; color: var(--g700); } ul, ol { margin: 0 0 14px 20px; color: var(--g700); } li { margin-bottom: 5px; }
+        strong { color: var(--g900); } code { font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace; background: var(--g100); padding: 2px 6px; border-radius: 4px; font-size: 0.84em; color: var(--p-dark); }
+
+        /* ===== CARD ===== */
+        .card { background: #fff; border: 1px solid var(--g200); border-radius: var(--radius); padding: 24px; margin-bottom: 18px; box-shadow: var(--sh); transition: box-shadow 0.2s; }
+        .card:hover { box-shadow: var(--sh-lg); }
+        .card-t { font-size: 1.02rem; font-weight: 600; color: var(--g900); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+        .num { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.76rem; font-weight: 700; color: #fff; flex-shrink: 0; }
+
+        /* ===== GRIDS ===== */
+        .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 18px; }
+        .g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 18px; }
+        .g4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+        @media (max-width: 768px) { .g2, .g3, .g4 { grid-template-columns: 1fr; } }
+
+        /* ===== TABLE ===== */
+        .tw { overflow-x: auto; margin-bottom: 18px; border-radius: var(--radius); border: 1px solid var(--g200); box-shadow: var(--sh); }
+        table { width: 100%; border-collapse: collapse; font-size: 0.88rem; background: #fff; }
+        thead { background: var(--g50); } th { padding: 11px 16px; text-align: left; font-weight: 600; color: var(--g700); border-bottom: 2px solid var(--g200); }
+        td { padding: 11px 16px; border-bottom: 1px solid var(--g100); color: var(--g700); vertical-align: top; }
+        tr:last-child td { border-bottom: none; } tr:hover td { background: var(--g50); }
+
+        /* ===== CALLOUT ===== */
+        .co { border-radius: var(--radius); padding: 18px 20px; margin-bottom: 18px; display: flex; gap: 14px; align-items: flex-start; }
+        .co svg { width: 20px; height: 20px; flex-shrink: 0; margin-top: 2px; }
+        .co.info { background: var(--p-light); border-left: 4px solid var(--p); } .co.info svg { color: var(--p); }
+        .co.ok { background: var(--g-light); border-left: 4px solid var(--g); } .co.ok svg { color: var(--g); }
+        .co.warn { background: var(--o-light); border-left: 4px solid var(--o); } .co.warn svg { color: var(--o); }
+        .co.danger { background: var(--r-light); border-left: 4px solid var(--r); } .co.danger svg { color: var(--r); }
+        .co.ai { background: linear-gradient(135deg, #eef2ff, #f0fdf4); border-left: 4px solid var(--p); } .co.ai svg { color: var(--p); }
+        .co p { margin-bottom: 0; font-size: 0.91rem; }
+
+        /* ===== CODE ===== */
+        pre { background: var(--g900); color: #e2e8f0; border-radius: var(--radius); padding: 20px 24px; overflow-x: auto; font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace; font-size: 0.8rem; line-height: 1.6; margin-bottom: 18px; box-shadow: var(--sh-lg); }
+        pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+        .code-label { display: inline-block; background: var(--g700); color: var(--g300); font-size: 0.7rem; padding: 3px 10px; border-radius: 6px 6px 0 0; margin-bottom: -4px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        /* ===== TAG ===== */
+        .tag { display: inline-block; padding: 3px 10px; border-radius: 6px; font-size: 0.76rem; font-weight: 600; }
+        .tag.p { background: var(--p-light); color: var(--p); } .tag.g { background: var(--g-light); color: var(--g-dark); }
+        .tag.b { background: var(--b-light); color: var(--b-dark); } .tag.o { background: var(--o-light); color: var(--o-dark); }
+        .tag.r { background: var(--r-light); color: var(--r-dark); } .tag.c { background: var(--c-light); color: var(--c-dark); }
+
+        /* ===== DIAGRAM ===== */
+        .dia { background: #fff; border: 1px solid var(--g200); border-radius: var(--radius); padding: 32px 24px; margin: 22px 0; box-shadow: var(--sh-lg); text-align: center; overflow-x: auto; }
+        .dia h4 { margin: 0 0 18px; text-align: center; color: var(--g500); font-size: 0.84rem; text-transform: uppercase; letter-spacing: 1px; }
+        .dia svg { max-width: 100%; height: auto; display: inline-block; }
+
+        /* ===== DECISION ===== */
+        .dec { background: #fff; border: 1px solid var(--g200); border-radius: var(--radius); overflow: hidden; margin-bottom: 22px; box-shadow: var(--sh); }
+        .dec-h { background: linear-gradient(135deg, var(--p-light), #fff); padding: 16px 22px; border-bottom: 1px solid var(--g200); display: flex; align-items: center; gap: 12px; }
+        .dec-n { width: 30px; height: 30px; background: var(--p); color: #fff; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.88rem; }
+        .dec-h h4 { margin: 0; font-size: 1rem; color: var(--g900); }
+        .dec-b { padding: 18px 22px; }
+        .rec { display: flex; align-items: center; gap: 8px; padding: 10px 16px; background: var(--g-light); border-radius: 8px; margin: 12px 0; font-weight: 600; color: var(--g-dark); font-size: 0.9rem; }
+        .rec svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+        /* ===== STAT ===== */
+        .stat { background: #fff; border: 1px solid var(--g200); border-radius: var(--radius); padding: 20px; text-align: center; box-shadow: var(--sh); }
+        .stat-v { font-size: 1.9rem; font-weight: 800; line-height: 1.2; } .stat-l { font-size: 0.8rem; color: var(--g500); margin-top: 4px; }
+
+        /* ===== KPI ===== */
+        .kpi-g { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin: 18px 0; }
+        .kpi { background: #fff; border: 1px solid var(--g200); border-radius: var(--radius); padding: 18px; box-shadow: var(--sh); }
+        .kpi-n { font-size: 0.8rem; color: var(--g500); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+        .kpi-v { font-size: 1.4rem; font-weight: 800; } .kpi-d { font-size: 0.8rem; color: var(--g400); margin-top: 4px; }
+
+        /* ===== FLOW ===== */
+        .flow { display: flex; flex-direction: column; gap: 0; margin: 18px 0; }
+        .flow-s { display: flex; gap: 16px; align-items: flex-start; padding: 14px 0; }
+        .flow-n { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.88rem; color: #fff; flex-shrink: 0; position: relative; }
+        .flow-s:not(:last-child) .flow-n::after { content: ''; position: absolute; top: 40px; left: 50%; transform: translateX(-50%); width: 2px; height: calc(100% + 6px); background: var(--g200); }
+        .flow-c h5 { font-size: 0.94rem; font-weight: 600; color: var(--g900); margin-bottom: 3px; }
+        .flow-c p { font-size: 0.86rem; color: var(--g500); margin: 0; }
+
+        /* ===== AI GUARD ===== */
+        .guard-card { background: linear-gradient(135deg, #fefce8, #ecfdf5); border: 1px solid #bbf7d0; border-radius: var(--radius); padding: 22px; margin-bottom: 16px; }
+        .guard-card h4 { margin: 0 0 8px; display: flex; align-items: center; gap: 8px; } 
+        .guard-card .shield { width: 22px; height: 22px; color: var(--g); }
+
+        /* ===== GANTT ===== */
+        .gantt { margin: 22px 0; }
+        .gantt-r { display: flex; align-items: center; margin-bottom: 8px; }
+        .gantt-l { width: 150px; font-size: 0.8rem; font-weight: 500; color: var(--g700); flex-shrink: 0; text-align: right; padding-right: 14px; }
+        .gantt-t { flex: 1; height: 28px; background: var(--g100); border-radius: 6px; position: relative; overflow: hidden; }
+        .gantt-b { position: absolute; height: 100%; border-radius: 6px; display: flex; align-items: center; padding-left: 10px; font-size: 0.7rem; font-weight: 600; color: #fff; }
+
+        /* ===== TABS ===== */
+        .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--g200); margin-bottom: 0; }
+        .tab-b { padding: 10px 18px; font-size: 0.84rem; font-weight: 500; color: var(--g500); background: none; border: none; border-bottom: 2px solid transparent; cursor: pointer; transition: 0.2s; }
+        .tab-b:hover { color: var(--p); } .tab-b.active { color: var(--p); border-bottom-color: var(--p); }
+        .tab-c { display: none; padding: 18px 0; } .tab-c.active { display: block; }
+
+        /* ===== COMPARISON ===== */
+        .vs { display: grid; grid-template-columns: 1fr auto 1fr; gap: 0; margin: 18px 0; align-items: stretch; }
+        .vs-side { padding: 22px; border-radius: var(--radius); }
+        .vs-old { background: var(--r-light); border: 1px solid #fca5a5; }
+        .vs-new { background: var(--g-light); border: 1px solid #86efac; }
+        .vs-mid { display: flex; align-items: center; justify-content: center; padding: 0 12px; font-weight: 800; font-size: 1.2rem; color: var(--g400); }
+        .vs-side h5 { font-size: 0.9rem; margin-bottom: 10px; }
+        @media(max-width:768px) { .vs { grid-template-columns: 1fr; } .vs-mid { padding: 8px 0; } }
+
+        .footer { text-align: center; padding: 40px 32px; color: var(--g400); font-size: 0.84rem; border-top: 1px solid var(--g200); }
+
+        /* ===== PRINT BUTTON ===== */
+        .print-btn { position: fixed; bottom: 28px; right: 28px; background: linear-gradient(135deg, #6366f1, #4f46e5); color: #fff; border: none; padding: 14px 22px; border-radius: 12px; font-size: 0.88rem; font-weight: 600; cursor: pointer; box-shadow: 0 8px 25px rgba(99,102,241,0.35); z-index: 200; display: flex; align-items: center; gap: 8px; transition: transform 0.15s, box-shadow 0.15s; }
+        .print-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(99,102,241,0.45); }
+        .print-btn svg { width: 18px; height: 18px; }
+
+        /* ===== PRINT STYLES ===== */
+        @media print {
+            .nav, .print-btn { display: none !important; }
+            body { font-size: 11px; line-height: 1.5; background: #fff; }
+            .hero { padding: 30px 0 24px; background: #1e1b4b !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .hero h1 { font-size: 1.6rem; }
+            .hero h1 .ai-text { -webkit-text-fill-color: #a78bfa; }
+            .container { padding: 20px 24px 40px; max-width: 100%; }
+            .section { margin-bottom: 30px; page-break-inside: avoid; }
+            .dia { page-break-inside: avoid; padding: 16px; margin: 12px 0; }
+            .dia svg { max-height: 450px; }
+            .card { box-shadow: none; border: 1px solid #d1d5db; page-break-inside: avoid; }
+            .g2, .g3, .g4 { gap: 10px; }
+            .kpi-g { gap: 8px; }
+            pre { font-size: 0.7rem; padding: 12px; page-break-inside: avoid; }
+            .tw { box-shadow: none; }
+            table { font-size: 0.78rem; }
+            .co { page-break-inside: avoid; }
+            .vs { page-break-inside: avoid; }
+            .dec { page-break-inside: avoid; }
+            .gantt-r { page-break-inside: avoid; }
+            h2 { font-size: 1.3rem; }
+            h3 { font-size: 1.05rem; margin-top: 18px; }
+            .sec-head { margin-bottom: 16px; padding-bottom: 10px; }
+            .stat { box-shadow: none; border: 1px solid #d1d5db; }
+            .kpi { box-shadow: none; border: 1px solid #d1d5db; }
+            .guard-card { page-break-inside: avoid; }
+            .flow-s { page-break-inside: avoid; }
+            a { color: inherit; text-decoration: none; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===== HERO ===== -->
+<header class="hero">
+    <div class="hero-inner">
+        <div class="hero-badge"><span class="ai-dot"></span> AI-Native Solution</div>
+        <h1>Commercial Insurance Unification<br>Powered by <span class="ai-text">LLMs &amp; AI Agents</span></h1>
+        <p class="subtitle">An AI-first architecture that uses Large Language Models with guardrails, RAG, and structured output to unify insurance forms — while solving hallucination, privacy, and trust at every layer.</p>
+        <div class="hero-meta">
+            <span>&#128100; Vikash Pydisetti</span>
+            <span>&#128197; March 2026</span>
+            <span>&#127919; Tech Lead — Insurance Technology</span>
+        </div>
+    </div>
+</header>
+
+<!-- ===== NAV ===== -->
+<nav class="nav" id="navbar">
+    <div class="nav-inner">
+        <a href="#why-ai" class="nav-link active" data-section="why-ai">Why AI-First</a>
+        <a href="#problem" class="nav-link" data-section="problem">Problem Analysis</a>
+        <a href="#ai-arch" class="nav-link" data-section="ai-arch">AI Architecture</a>
+        <a href="#hallucination" class="nav-link" data-section="hallucination">Anti-Hallucination</a>
+        <a href="#data-model" class="nav-link" data-section="data-model">Data Model</a>
+        <a href="#pipelines" class="nav-link" data-section="pipelines">AI Pipelines</a>
+        <a href="#execution" class="nav-link" data-section="execution">Execution</a>
+        <a href="#deep-dive" class="nav-link" data-section="deep-dive">Deep Dive</a>
+        <a href="#stack" class="nav-link" data-section="stack">Tech Stack</a>
+    </div>
+</nav>
+
+<main class="container">
+
+<!-- ===== SCALE STATS ===== -->
+<div class="g4" style="margin-bottom:40px; margin-top:8px;">
+    <div class="stat"><div class="stat-v" style="color:var(--p)">~50</div><div class="stat-l">Forms to Unify</div></div>
+    <div class="stat"><div class="stat-v" style="color:var(--g)">10K</div><div class="stat-l">Submissions / Month</div></div>
+    <div class="stat"><div class="stat-v" style="color:var(--b)">4,000+</div><div class="stat-l">Fields to Map</div></div>
+    <div class="stat"><div class="stat-v" style="color:var(--o)">50%+</div><div class="stat-l">Time Reduction Goal</div></div>
+</div>
+
+<!-- ═════════════════════════════════════════ -->
+<!-- WHY AI-FIRST                             -->
+<!-- ═════════════════════════════════════════ -->
+<section class="section" id="why-ai">
+    <div class="sec-head">
+        <div class="sec-icon" style="background:var(--p-light);color:var(--p)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.663 17h4.674M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg></div>
+        <h2>Why an AI-First Approach?</h2>
+    </div>
+
+    <p>The traditional approach treats form mapping as a <strong>static configuration problem</strong> — manually map each field once, maintain those mappings forever. But this problem is fundamentally about <strong>language understanding</strong>, which is exactly what LLMs excel at.</p>
+
+    <div class="vs">
+        <div class="vs-side vs-old">
+            <h5 style="color:var(--r-dark)">&#10060; Traditional Approach</h5>
+            <ul style="font-size:0.88rem;">
+                <li>Manual synonym dictionaries (200+ entries)</li>
+                <li>Regex patterns for each variation</li>
+                <li>Rule-based matching with fixed thresholds</li>
+                <li>Sentence embeddings + cosine similarity</li>
+                <li>Every new form = hours of manual mapping</li>
+                <li>Can't understand context or intent</li>
+            </ul>
+        </div>
+        <div class="vs-mid">VS</div>
+        <div class="vs-side vs-new">
+            <h5 style="color:var(--g-dark)">&#9989; AI-Native Approach</h5>
+            <ul style="font-size:0.88rem;">
+                <li>LLM reads forms like a human expert would</li>
+                <li>Zero-shot understanding of "FEIN" = "Federal Tax ID"</li>
+                <li>Context-aware: knows "Tax ID" differs for sole props</li>
+                <li>Structured output with confidence + reasoning</li>
+                <li>New form = upload PDF, AI maps in minutes</li>
+                <li>Self-improving with human feedback loop</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="co ai">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z"/></svg>
+        <div>
+            <p><strong>The Key Insight:</strong> Insurance forms are written in <em>natural language</em>. "Total number of employees", "Emp Count", "FT: ___ PT: ___" — an LLM already understands these are related. We don't need 200 synonym rules. We need an AI that <strong>reads</strong>, <strong>reasons</strong>, and <strong>verifies</strong> — with guardrails to prevent errors in a high-stakes domain.</p>
+        </div>
+    </div>
+
+    <h3>But Wait — LLMs Hallucinate. Insurance Can't Tolerate That.</h3>
+    <p>Correct. That's why this isn't "throw GPT at the problem." This is a <strong>multi-layered AI system</strong> with:</p>
+
+    <div class="g3">
+        <div class="guard-card">
+            <h4><svg class="shield" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 1.944A11.954 11.954 0 012.166 5C2.056 5.649 2 6.319 2 7c0 5.225 3.34 9.67 8 11.317C14.66 16.67 18 12.225 18 7c0-.682-.057-1.35-.166-2A11.954 11.954 0 0110 1.944zM11 14a1 1 0 11-2 0 1 1 0 012 0zm0-7a1 1 0 10-2 0v3a1 1 0 102 0V7z"/></svg> Grounded in Data</h4>
+            <p style="font-size:0.86rem;">LLM never invents field values. It only maps, extracts, and validates against <strong>actual form documents</strong> using RAG.</p>
+        </div>
+        <div class="guard-card">
+            <h4><svg class="shield" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"/></svg> Structured Output</h4>
+            <p style="font-size:0.86rem;">Every LLM call returns <strong>JSON with confidence scores</strong> and reasoning chains. No free-text generation of insurance data.</p>
+        </div>
+        <div class="guard-card">
+            <h4><svg class="shield" viewBox="0 0 20 20" fill="currentColor"><path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/></svg> Human-in-the-Loop</h4>
+            <p style="font-size:0.86rem;">Every low-confidence AI decision is routed to human review. <strong>AI suggests, human approves.</strong> No silent errors.</p>
+        </div>
+    </div>
+</section>
+
+<!-- ═════════════════════════════════════════ -->
+<!-- PROBLEM ANALYSIS                         -->
+<!-- ═════════════════════════════════════════ -->
+<section class="section" id="problem">
+    <div class="sec-head">
+        <div class="sec-icon" style="background:var(--b-light);color:var(--b)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></div>
+        <h2>Part 1: Problem Analysis</h2>
+        <span class="badge">30% Weight</span>
+    </div>
+
+    <h3>The Core Problem Through an AI Lens</h3>
+    <p>When we view this through the lens of AI capabilities, the 5 sub-problems become <strong>5 AI tasks</strong>:</p>
+
+    <div class="dia">
+        <h4>Problem Decomposition → AI Task Mapping</h4>
+        <svg viewBox="0 0 900 380" style="font-family:'Segoe UI',sans-serif;">
+            <defs>
+                <linearGradient id="prob" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#ef4444"/><stop offset="100%" style="stop-color:#f87171"/></linearGradient>
+                <linearGradient id="sol" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#6366f1"/><stop offset="100%" style="stop-color:#818cf8"/></linearGradient>
+                <linearGradient id="ai" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#10b981"/><stop offset="100%" style="stop-color:#34d399"/></linearGradient>
+                <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#a78bfa"/></marker>
+            </defs>
+            <!-- Problems Column -->
+            <text x="120" y="22" style="font-size:11px;fill:#6b7280;text-anchor:middle;text-transform:uppercase;letter-spacing:1px;">Business Problem</text>
+            <rect x="10" y="35" width="220" height="50" rx="8" fill="url(#prob)"/><text x="120" y="58" style="font-size:10.5px;font-weight:700;fill:#fff;text-anchor:middle;">1. Semantic Normalization</text><text x="120" y="73" style="font-size:8.5px;fill:rgba(255,255,255,0.8);text-anchor:middle;">"FEIN" = "Federal Tax ID" = "EIN"</text>
+            <rect x="10" y="100" width="220" height="50" rx="8" fill="url(#prob)" opacity="0.9"/><text x="120" y="123" style="font-size:10.5px;font-weight:700;fill:#fff;text-anchor:middle;">2. Form Extraction</text><text x="120" y="138" style="font-size:8.5px;fill:rgba(255,255,255,0.8);text-anchor:middle;">PDFs → structured fields</text>
+            <rect x="10" y="165" width="220" height="50" rx="8" fill="url(#prob)" opacity="0.85"/><text x="120" y="188" style="font-size:10.5px;font-weight:700;fill:#fff;text-anchor:middle;">3. Granularity Hierarchy</text><text x="120" y="203" style="font-size:8.5px;fill:rgba(255,255,255,0.8);text-anchor:middle;">Total ↔ FT/PT ↔ FT-Field/Office</text>
+            <rect x="10" y="230" width="220" height="50" rx="8" fill="url(#prob)" opacity="0.8"/><text x="120" y="253" style="font-size:10.5px;font-weight:700;fill:#fff;text-anchor:middle;">4. Output Generation</text><text x="120" y="268" style="font-size:8.5px;fill:rgba(255,255,255,0.8);text-anchor:middle;">Canonical → filled PDF forms</text>
+            <rect x="10" y="295" width="220" height="50" rx="8" fill="url(#prob)" opacity="0.75"/><text x="120" y="318" style="font-size:10.5px;font-weight:700;fill:#fff;text-anchor:middle;">5. Smart Data Assistance</text><text x="120" y="333" style="font-size:8.5px;fill:rgba(255,255,255,0.8);text-anchor:middle;">Missing data, suggestions, validation</text>
+
+            <!-- Arrows -->
+            <line x1="230" y1="60" x2="338" y2="60" stroke="#a78bfa" stroke-width="2" marker-end="url(#arr)"/>
+            <line x1="230" y1="125" x2="338" y2="125" stroke="#a78bfa" stroke-width="2" marker-end="url(#arr)"/>
+            <line x1="230" y1="190" x2="338" y2="190" stroke="#a78bfa" stroke-width="2" marker-end="url(#arr)"/>
+            <line x1="230" y1="255" x2="338" y2="255" stroke="#a78bfa" stroke-width="2" marker-end="url(#arr)"/>
+            <line x1="230" y1="320" x2="338" y2="320" stroke="#a78bfa" stroke-width="2" marker-end="url(#arr)"/>
+
+            <!-- AI Solutions Column -->
+            <text x="450" y="22" style="font-size:11px;fill:#6b7280;text-anchor:middle;text-transform:uppercase;letter-spacing:1px;">AI Solution</text>
+            <rect x="340" y="35" width="220" height="50" rx="8" fill="url(#sol)"/><text x="450" y="55" style="font-size:10.5px;font-weight:600;fill:#fff;text-anchor:middle;">LLM Semantic Mapper</text><text x="450" y="73" style="font-size:8.5px;fill:rgba(255,255,255,0.8);text-anchor:middle;">Zero-shot understanding + RAG</text>
+            <rect x="340" y="100" width="220" height="50" rx="8" fill="url(#sol)" opacity="0.9"/><text x="450" y="120" style="font-size:10.5px;font-weight:600;fill:#fff;text-anchor:middle;">Vision LLM + Doc Parser</text><text x="450" y="138" style="font-size:8.5px;fill:rgba(255,255,255,0.8);text-anchor:middle;">GPT-4V / layout analysis</text>
+            <rect x="340" y="165" width="220" height="50" rx="8" fill="url(#sol)" opacity="0.85"/><text x="450" y="185" style="font-size:10.5px;font-weight:600;fill:#fff;text-anchor:middle;">LLM Hierarchy Builder</text><text x="450" y="203" style="font-size:8.5px;fill:rgba(255,255,255,0.8);text-anchor:middle;">Chain-of-thought reasoning</text>
+            <rect x="340" y="230" width="220" height="50" rx="8" fill="url(#sol)" opacity="0.8"/><text x="450" y="250" style="font-size:10.5px;font-weight:600;fill:#fff;text-anchor:middle;">LLM Form Filler Agent</text><text x="450" y="268" style="font-size:8.5px;fill:rgba(255,255,255,0.8);text-anchor:middle;">Constrained generation + PDF</text>
+            <rect x="340" y="295" width="220" height="50" rx="8" fill="url(#sol)" opacity="0.75"/><text x="450" y="315" style="font-size:10.5px;font-weight:600;fill:#fff;text-anchor:middle;">AI Copilot for Brokers</text><text x="450" y="333" style="font-size:8.5px;fill:rgba(255,255,255,0.8);text-anchor:middle;">Suggest, validate, explain</text>
+
+            <!-- Second Arrows -->
+            <line x1="560" y1="60" x2="668" y2="60" stroke="#34d399" stroke-width="2" marker-end="url(#arr)"/>
+            <line x1="560" y1="125" x2="668" y2="125" stroke="#34d399" stroke-width="2" marker-end="url(#arr)"/>
+            <line x1="560" y1="190" x2="668" y2="190" stroke="#34d399" stroke-width="2" marker-end="url(#arr)"/>
+            <line x1="560" y1="255" x2="668" y2="255" stroke="#34d399" stroke-width="2" marker-end="url(#arr)"/>
+            <line x1="560" y1="320" x2="668" y2="320" stroke="#34d399" stroke-width="2" marker-end="url(#arr)"/>
+
+            <!-- Guardrails Column -->
+            <text x="780" y="22" style="font-size:11px;fill:#6b7280;text-anchor:middle;text-transform:uppercase;letter-spacing:1px;">Guardrail</text>
+            <rect x="670" y="35" width="220" height="50" rx="8" fill="url(#ai)"/><text x="780" y="55" style="font-size:10.5px;font-weight:600;fill:#fff;text-anchor:middle;">&#128737; Confidence Scoring</text><text x="780" y="73" style="font-size:8.5px;fill:rgba(255,255,255,0.8);text-anchor:middle;">Low conf → human review</text>
+            <rect x="670" y="100" width="220" height="50" rx="8" fill="url(#ai)" opacity="0.9"/><text x="780" y="120" style="font-size:10.5px;font-weight:600;fill:#fff;text-anchor:middle;">&#128737; Ground Truth Validation</text><text x="780" y="138" style="font-size:8.5px;fill:rgba(255,255,255,0.8);text-anchor:middle;">Compare to actual PDF source</text>
+            <rect x="670" y="165" width="220" height="50" rx="8" fill="url(#ai)" opacity="0.85"/><text x="780" y="185" style="font-size:10.5px;font-weight:600;fill:#fff;text-anchor:middle;">&#128737; Math Verification</text><text x="780" y="203" style="font-size:8.5px;fill:rgba(255,255,255,0.8);text-anchor:middle;">SUM checks, deterministic code</text>
+            <rect x="670" y="230" width="220" height="50" rx="8" fill="url(#ai)" opacity="0.8"/><text x="780" y="250" style="font-size:10.5px;font-weight:600;fill:#fff;text-anchor:middle;">&#128737; Output Diff Checker</text><text x="780" y="268" style="font-size:8.5px;fill:rgba(255,255,255,0.8);text-anchor:middle;">Visual compare filled vs blank</text>
+            <rect x="670" y="295" width="220" height="50" rx="8" fill="url(#ai)" opacity="0.75"/><text x="780" y="315" style="font-size:10.5px;font-weight:600;fill:#fff;text-anchor:middle;">&#128737; Broker Review Gate</text><text x="780" y="333" style="font-size:8.5px;fill:rgba(255,255,255,0.8);text-anchor:middle;">Human approves before submit</text>
+        </svg>
+    </div>
+
+    <h3>What Makes This Harder Than It Appears — The AI Perspective</h3>
+    <div class="g2">
+        <div class="card" style="border-left: 4px solid var(--r);">
+            <div class="card-t"><span class="num" style="background:var(--r)">!</span> Hallucination Risk is Asymmetric</div>
+            <p style="font-size:0.88rem;">If the LLM maps "Annual Revenue" → <code>gross_revenue</code> when the form actually means <code>net_revenue</code>, the broker submits wrong data. In insurance, this can void coverage. <strong>Every AI decision needs a verifiable chain of reasoning.</strong></p>
+        </div>
+        <div class="card" style="border-left: 4px solid var(--o);">
+            <div class="card-t"><span class="num" style="background:var(--o)">!</span> PII / Sensitive Data</div>
+            <p style="font-size:0.88rem;">Insurance forms contain SSNs, revenue, loss history, employee health data. <strong>Data cannot leave our infrastructure for LLM processing.</strong> Need: self-hosted models OR enterprise LLM APIs with BAA / data processing agreements.</p>
+        </div>
+        <div class="card" style="border-left: 4px solid var(--p);">
+            <div class="card-t"><span class="num" style="background:var(--p)">!</span> LLMs Aren't Deterministic</div>
+            <p style="font-size:0.88rem;">Same form, same prompt → slightly different output each time. For configuration tasks (mapping), we need <strong>caching + approval workflows</strong>. For runtime tasks (validation), we need <strong>temperature=0 + structured output</strong>.</p>
+        </div>
+        <div class="card" style="border-left: 4px solid var(--c);">
+            <div class="card-t"><span class="num" style="background:var(--c)">!</span> Cost at Scale</div>
+            <p style="font-size:0.88rem;">10K submissions × 4-6 forms × LLM calls = expensive. Solution: <strong>Use LLMs for configuration/mapping (one-time cost per form), use deterministic code for runtime execution</strong> (per-submission, zero cost).</p>
+        </div>
+    </div>
+
+    <h3>Stakeholder Questions (AI-Specific)</h3>
+    <div>
+        <div class="tabs">
+            <button class="tab-b active" onclick="switchTab(event,'sq1')">Brokers</button>
+            <button class="tab-b" onclick="switchTab(event,'sq2')">Product</button>
+            <button class="tab-b" onclick="switchTab(event,'sq3')">Compliance</button>
+            <button class="tab-b" onclick="switchTab(event,'sq4')">Engineering</button>
+        </div>
+        <div class="tab-c active" id="sq1">
+            <ul><li>Would you trust an AI that pre-fills forms if it shows <em>why</em> it filled each field (source tracing)?</li><li>Current workflow for 6-form submission — where do you spend the most time?</li><li>Would an AI "copilot" that suggests answers and flags inconsistencies be useful?</li><li>Do you maintain client data across years? (Renewal workflow value)</li></ul>
+        </div>
+        <div class="tab-c" id="sq2">
+            <ul><li>What's the risk tolerance for AI-driven field mapping? (99.5% accuracy acceptable?)</li><li>Can we use cloud LLM APIs (OpenAI, Anthropic) with enterprise agreements, or must we self-host?</li><li>Target LOBs for MVP? Carrier set?</li><li>Is E&amp;O insurance required if AI auto-fills incorrectly?</li></ul>
+        </div>
+        <div class="tab-c" id="sq3">
+            <ul><li>What audit trail is required for AI-assisted form filling?</li><li>Can AI-generated field mappings be considered "reviewed" if a human approves a batch?</li><li>Are there state-specific regulations on automated form completion?</li><li>Data residency requirements for PII processing?</li></ul>
+        </div>
+        <div class="tab-c" id="sq4">
+            <ul><li>Do we have access to historical completed forms for fine-tuning / few-shot examples?</li><li>Budget for LLM API costs? (~$500-2000/mo for mapping phase)</li><li>Can we deploy a self-hosted model (Llama 3/Mistral) for PII-sensitive runtime tasks?</li><li>ACORD XML specs available, or PDF-only?</li></ul>
+        </div>
+    </div>
+
+    <h3>Conflicting Requirements &amp; Trade-offs</h3>
+    <p>Several requirements directly conflict. Resolving these trade-offs is fundamental to the architecture:</p>
+    <div class="tw">
+        <table>
+            <thead><tr><th>Requirement A</th><th>Requirement B</th><th>Tension</th><th>Our Resolution</th></tr></thead>
+            <tbody>
+                <tr><td><strong>Maximum AI accuracy</strong> (best models = cloud GPT-4o)</td><td><strong>PII data privacy</strong> (insurance data can't leave infra)</td><td>Best LLMs are cloud-only; PII rules prohibit sending data to cloud</td><td>Hybrid approach: cloud LLM sees only form <em>structure</em> (no PII); self-hosted LLM handles PII-containing tasks</td></tr>
+                <tr><td><strong>Automated efficiency</strong> (AI does everything, minimal human work)</td><td><strong>Regulatory trust</strong> (100% accuracy needed, audit trails required)</td><td>Fully autonomous AI can hallucinate; full manual review defeats the purpose of AI</td><td>Confidence-based routing — auto-approve high confidence (&gt;0.9), human review medium, expert review low. ~60% auto-approved.</td></tr>
+                <tr><td><strong>Unified questionnaire</strong> (broker fills once — simple UX)</td><td><strong>Carrier-specific granularity</strong> (each form wants different detail levels)</td><td>A unified form must collect the <em>maximum</em> granularity any carrier requires, but most brokers only know totals</td><td>Collect at highest granularity with smart defaults + AI copilot that explains why specific breakdowns are needed</td></tr>
+                <tr><td><strong>Fast MVP delivery</strong> (14 weeks, prove value quickly)</td><td><strong>AI infrastructure complexity</strong> (RAG, vector DB, LLM pipelines, guardrails)</td><td>AI adds significant infra compared to traditional CRUD app</td><td>Phase 1 uses cloud APIs (no infra) + pgvector (existing DB). Self-hosted LLM deferred to Phase 2. MVP AI scope = ingestion pipeline only.</td></tr>
+                <tr><td><strong>Form fidelity</strong> (insurance PDFs are legal documents, can't alter layout)</td><td><strong>Dynamic data mapping</strong> (system must fill any field on any form)</td><td>Can't regenerate PDFs; must overlay data precisely on existing layouts</td><td>PDF overlay approach — AI maps field coordinates during one-time ingestion; runtime uses cached coordinates deterministically</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h3>Key Assumptions</h3>
+    <div class="co info">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"/></svg>
+        <div><ol>
+            <li>Enterprise LLM API (OpenAI/Anthropic with BAA) is approved for field mapping (no PII in mapping prompts — only form structure).</li>
+            <li>Self-hosted small LLM (Llama 3 8B / Mistral 7B) available for runtime PII tasks (validation, suggestions).</li>
+            <li>Team includes 1 ML engineer who can manage prompts, fine-tuning, and evaluation.</li>
+            <li>Starting with GL, WC, BOP — 10-12 forms, ~5 carriers for MVP.</li>
+            <li>Brokers are open to AI assistance if transparency and control are provided.</li>
+        </ol></div>
+    </div>
+</section>
+
+<!-- ═════════════════════════════════════════ -->
+<!-- AI ARCHITECTURE                          -->
+<!-- ═════════════════════════════════════════ -->
+<section class="section" id="ai-arch">
+    <div class="sec-head">
+        <div class="sec-icon" style="background:var(--g-light);color:var(--g)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg></div>
+        <h2>Part 2: AI-Native Architecture</h2>
+        <span class="badge">40% Weight</span>
+    </div>
+
+    <h3>The Big Idea: "AI for Config, Code for Runtime"</h3>
+    <div class="co ai">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z"/></svg>
+        <div>
+            <p><strong>Critical Design Principle:</strong> Use LLMs for the <em>expensive-once</em> tasks (understanding forms, creating mappings, building schemas) but execute per-submission workflows with <em>deterministic code</em>. This eliminates hallucination risk at runtime, controls cost, and ensures consistency.</p>
+        </div>
+    </div>
+
+    <div class="dia">
+        <h4>System Architecture — AI-Native Design</h4>
+        <svg viewBox="0 0 920 720" style="font-family:'Segoe UI',sans-serif;">
+            <defs>
+                <linearGradient id="cl" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#1e1b4b"/><stop offset="100%" style="stop-color:#4338ca"/></linearGradient>
+                <linearGradient id="gw" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#d97706"/><stop offset="100%" style="stop-color:#fbbf24"/></linearGradient>
+                <linearGradient id="sv" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#059669"/><stop offset="100%" style="stop-color:#34d399"/></linearGradient>
+                <linearGradient id="ai2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#6366f1"/><stop offset="100%" style="stop-color:#a78bfa"/></linearGradient>
+                <linearGradient id="db" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#0891b2"/><stop offset="100%" style="stop-color:#67e8f9"/></linearGradient>
+                <linearGradient id="llm" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" style="stop-color:#7c3aed"/><stop offset="100%" style="stop-color:#c084fc"/></linearGradient>
+                <marker id="a2" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#94a3b8"/></marker>
+            </defs>
+
+            <!-- Client Layer -->
+            <rect x="15" y="10" width="890" height="74" rx="12" fill="#eef2ff" stroke="#c7d2fe"/>
+            <text x="40" y="28" style="font-size:9px;fill:#6b7280;text-transform:uppercase;letter-spacing:1px;">Client Layer</text>
+            <rect x="30" y="36" width="220" height="38" rx="8" fill="url(#cl)"/><text x="140" y="60" style="font-size:11px;font-weight:600;fill:#fff;text-anchor:middle;">Broker App (React)</text>
+            <rect x="270" y="36" width="200" height="38" rx="8" fill="url(#cl)" opacity="0.8"/><text x="370" y="60" style="font-size:11px;font-weight:600;fill:#fff;text-anchor:middle;">AI Copilot Sidebar</text>
+            <rect x="490" y="36" width="190" height="38" rx="8" fill="url(#cl)" opacity="0.6"/><text x="585" y="60" style="font-size:11px;font-weight:600;fill:#fff;text-anchor:middle;">Admin UI</text>
+            <rect x="700" y="36" width="190" height="38" rx="8" fill="url(#cl)" opacity="0.5"/><text x="795" y="60" style="font-size:11px;font-weight:600;fill:#fff;text-anchor:middle;">Mapping Review UI</text>
+
+            <!-- Gateway -->
+            <rect x="250" y="105" width="420" height="40" rx="8" fill="url(#gw)"/>
+            <text x="460" y="130" style="font-size:12px;font-weight:700;fill:#fff;text-anchor:middle;">API Gateway + Auth + Rate Limit</text>
+            <line x1="140" y1="74" x2="400" y2="103" stroke="#cbd5e1" stroke-width="1.5"/>
+            <line x1="370" y1="74" x2="440" y2="103" stroke="#cbd5e1" stroke-width="1.5"/>
+            <line x1="585" y1="74" x2="500" y2="103" stroke="#cbd5e1" stroke-width="1.5"/>
+            <line x1="795" y1="74" x2="580" y2="103" stroke="#cbd5e1" stroke-width="1.5"/>
+
+            <!-- Service Layer -->
+            <rect x="15" y="166" width="540" height="118" rx="12" fill="#d1fae5" stroke="#a7f3d0" opacity="0.3"/>
+            <text x="40" y="184" style="font-size:9px;fill:#6b7280;text-transform:uppercase;letter-spacing:1px;">Deterministic Services (Runtime — per submission)</text>
+            <rect x="30" y="194" width="155" height="72" rx="8" fill="url(#sv)"/>
+            <text x="108" y="220" style="font-size:10px;font-weight:600;fill:#fff;text-anchor:middle;">Submission Svc</text>
+            <text x="108" y="236" style="font-size:8px;fill:rgba(255,255,255,0.8);text-anchor:middle;">CRUD, Workflow</text>
+            <text x="108" y="250" style="font-size:8px;fill:rgba(255,255,255,0.8);text-anchor:middle;">Status, History</text>
+            <rect x="200" y="194" width="165" height="72" rx="8" fill="url(#sv)"/>
+            <text x="283" y="220" style="font-size:10px;font-weight:600;fill:#fff;text-anchor:middle;">Canonical Data Svc</text>
+            <text x="283" y="236" style="font-size:8px;fill:rgba(255,255,255,0.8);text-anchor:middle;">Store, Derive, Validate</text>
+            <text x="283" y="250" style="font-size:8px;fill:rgba(255,255,255,0.8);text-anchor:middle;">Gap Detect, Hierarchy</text>
+            <rect x="380" y="194" width="160" height="72" rx="8" fill="url(#sv)"/>
+            <text x="460" y="220" style="font-size:10px;font-weight:600;fill:#fff;text-anchor:middle;">Output Generator</text>
+            <text x="460" y="236" style="font-size:8px;fill:rgba(255,255,255,0.8);text-anchor:middle;">PDF Overlay, Validate</text>
+            <text x="460" y="250" style="font-size:8px;fill:rgba(255,255,255,0.8);text-anchor:middle;">Missing Data Report</text>
+
+            <!-- AI Layer -->
+            <rect x="570" y="166" width="335" height="118" rx="12" fill="#eef2ff" stroke="#c7d2fe" opacity="0.4"/>
+            <text x="595" y="184" style="font-size:9px;fill:#6b7280;text-transform:uppercase;letter-spacing:1px;">AI Services (Config-time + Copilot)</text>
+            <rect x="585" y="194" width="150" height="72" rx="8" fill="url(#ai2)"/>
+            <text x="660" y="218" style="font-size:10px;font-weight:600;fill:#fff;text-anchor:middle;">AI Mapping</text>
+            <text x="660" y="234" style="font-size:10px;font-weight:600;fill:#fff;text-anchor:middle;">Agent</text>
+            <text x="660" y="250" style="font-size:8px;fill:rgba(255,255,255,0.8);text-anchor:middle;">Form→Canonical</text>
+            <rect x="750" y="194" width="140" height="72" rx="8" fill="url(#ai2)" opacity="0.8"/>
+            <text x="820" y="218" style="font-size:10px;font-weight:600;fill:#fff;text-anchor:middle;">AI Copilot</text>
+            <text x="820" y="234" style="font-size:10px;font-weight:600;fill:#fff;text-anchor:middle;">Agent</text>
+            <text x="820" y="250" style="font-size:8px;fill:rgba(255,255,255,0.8);text-anchor:middle;">Suggest, Validate, Explain</text>
+
+            <!-- Gateway to services -->
+            <line x1="380" y1="145" x2="108" y2="192" stroke="#cbd5e1" stroke-width="1.5"/>
+            <line x1="430" y1="145" x2="283" y2="192" stroke="#cbd5e1" stroke-width="1.5"/>
+            <line x1="480" y1="145" x2="460" y2="192" stroke="#cbd5e1" stroke-width="1.5"/>
+            <line x1="540" y1="145" x2="660" y2="192" stroke="#cbd5e1" stroke-width="1.5"/>
+            <line x1="580" y1="145" x2="820" y2="192" stroke="#cbd5e1" stroke-width="1.5"/>
+
+            <!-- LLM LAYER -->
+            <rect x="570" y="305" width="335" height="155" rx="12" fill="url(#llm)" opacity="0.12" stroke="#a78bfa"/>
+            <text x="595" y="323" style="font-size:9px;fill:#6b7280;text-transform:uppercase;letter-spacing:1px;">LLM Orchestration Layer</text>
+
+            <rect x="585" y="335" width="155" height="52" rx="8" fill="url(#llm)"/>
+            <text x="663" y="356" style="font-size:10px;font-weight:600;fill:#fff;text-anchor:middle;">Cloud LLM (GPT-4o)</text>
+            <text x="663" y="374" style="font-size:8px;fill:rgba(255,255,255,0.8);text-anchor:middle;">Mapping, Schema Gen</text>
+            <text x="663" y="386" style="font-size:7px;fill:#fbbf24;text-anchor:middle;">&#128274; No PII — form structure only</text>
+
+            <rect x="755" y="335" width="135" height="52" rx="8" fill="url(#llm)" opacity="0.8"/>
+            <text x="823" y="356" style="font-size:10px;font-weight:600;fill:#fff;text-anchor:middle;">Local LLM</text>
+            <text x="823" y="374" style="font-size:8px;fill:rgba(255,255,255,0.8);text-anchor:middle;">Llama 3 / Mistral</text>
+            <text x="823" y="386" style="font-size:7px;fill:#34d399;text-anchor:middle;">&#9989; PII-safe, on-premise</text>
+
+            <rect x="620" y="400" width="230" height="48" rx="8" fill="#fef3c7" stroke="#fbbf24"/>
+            <text x="735" y="420" style="font-size:10px;font-weight:600;fill:#92400e;text-anchor:middle;">Guardrail Engine</text>
+            <text x="735" y="436" style="font-size:8px;fill:#a16207;text-anchor:middle;">Confidence Score · Structured Output · Reasoning Chain</text>
+
+            <!-- AI services to LLM -->
+            <line x1="660" y1="266" x2="663" y2="333" stroke="#a78bfa" stroke-width="1.5" stroke-dasharray="5 3"/>
+            <line x1="820" y1="266" x2="823" y2="333" stroke="#a78bfa" stroke-width="1.5" stroke-dasharray="5 3"/>
+
+            <!-- RAG Layer -->
+            <rect x="15" y="305" width="540" height="155" rx="12" fill="#cffafe" stroke="#a5f3fc" opacity="0.3"/>
+            <text x="40" y="323" style="font-size:9px;fill:#6b7280;text-transform:uppercase;letter-spacing:1px;">RAG Context Store (Retrieval-Augmented Generation)</text>
+
+            <rect x="30" y="340" width="160" height="52" rx="8" fill="url(#db)"/>
+            <text x="110" y="362" style="font-size:10px;font-weight:600;fill:#fff;text-anchor:middle;">Form Knowledge</text>
+            <text x="110" y="378" style="font-size:8px;fill:rgba(255,255,255,0.8);text-anchor:middle;">Base</text>
+            <text x="110" y="392" style="font-size:7px;fill:rgba(255,255,255,0.8);text-anchor:middle;">Parsed forms, field defs, LOB rules</text>
+
+            <rect x="205" y="340" width="170" height="52" rx="8" fill="url(#db)" opacity="0.85"/>
+            <text x="290" y="362" style="font-size:10px;font-weight:600;fill:#fff;text-anchor:middle;">Mapping Memory</text>
+            <text x="290" y="378" style="font-size:8px;fill:rgba(255,255,255,0.8);text-anchor:middle;">Approved mapping pairs,</text>
+            <text x="290" y="392" style="font-size:7px;fill:rgba(255,255,255,0.8);text-anchor:middle;">corrections, edge cases</text>
+
+            <rect x="390" y="340" width="150" height="52" rx="8" fill="url(#db)" opacity="0.7"/>
+            <text x="465" y="362" style="font-size:10px;font-weight:600;fill:#fff;text-anchor:middle;">Insurance</text>
+            <text x="465" y="378" style="font-size:10px;font-weight:600;fill:#fff;text-anchor:middle;">Ontology</text>
+            <text x="465" y="392" style="font-size:7px;fill:rgba(255,255,255,0.8);text-anchor:middle;">ACORD standards, LOB terms</text>
+
+            <!-- RAG to LLM -->
+            <path d="M 540 370 C 560 370, 570 360, 585 360" fill="none" stroke="#67e8f9" stroke-width="2" marker-end="url(#a2)"/>
+            <text x="565" y="354" style="font-size:7px;fill:#0891b2;">RAG</text>
+
+            <!-- Data Layer -->
+            <rect x="15" y="480" width="890" height="100" rx="12" fill="#f0fdf4" stroke="#bbf7d0" opacity="0.3"/>
+            <text x="40" y="498" style="font-size:9px;fill:#6b7280;text-transform:uppercase;letter-spacing:1px;">Persistent Data Layer</text>
+            <rect x="30" y="510" width="200" height="52" rx="8" fill="#059669"/>
+            <text x="130" y="534" style="font-size:10px;font-weight:600;fill:#fff;text-anchor:middle;">PostgreSQL + JSONB</text>
+            <text x="130" y="550" style="font-size:8px;fill:rgba(255,255,255,0.8);text-anchor:middle;">Submissions, Canonical Data, Mappings</text>
+            <rect x="250" y="510" width="160" height="52" rx="8" fill="#0891b2"/>
+            <text x="330" y="534" style="font-size:10px;font-weight:600;fill:#fff;text-anchor:middle;">Vector DB (pgvector)</text>
+            <text x="330" y="550" style="font-size:8px;fill:rgba(255,255,255,0.8);text-anchor:middle;">Form field embeddings</text>
+            <rect x="430" y="510" width="140" height="52" rx="8" fill="#6366f1"/>
+            <text x="500" y="534" style="font-size:10px;font-weight:600;fill:#fff;text-anchor:middle;">Redis</text>
+            <text x="500" y="550" style="font-size:8px;fill:rgba(255,255,255,0.8);text-anchor:middle;">Cache, LLM response cache</text>
+            <rect x="590" y="510" width="140" height="52" rx="8" fill="#d97706"/>
+            <text x="660" y="534" style="font-size:10px;font-weight:600;fill:#fff;text-anchor:middle;">S3 / Blob</text>
+            <text x="660" y="550" style="font-size:8px;fill:rgba(255,255,255,0.8);text-anchor:middle;">PDFs, form images</text>
+            <rect x="750" y="510" width="140" height="52" rx="8" fill="#dc2626" opacity="0.8"/>
+            <text x="820" y="534" style="font-size:10px;font-weight:600;fill:#fff;text-anchor:middle;">Audit Log</text>
+            <text x="820" y="550" style="font-size:8px;fill:rgba(255,255,255,0.8);text-anchor:middle;">Every AI decision traced</text>
+
+            <!-- Services to data -->
+            <line x1="108" y1="266" x2="130" y2="508" stroke="#cbd5e1" stroke-width="1.2"/>
+            <line x1="283" y1="266" x2="130" y2="508" stroke="#cbd5e1" stroke-width="1.2"/>
+            <line x1="460" y1="266" x2="660" y2="508" stroke="#cbd5e1" stroke-width="1.2"/>
+
+            <!-- Legend -->
+            <rect x="30" y="600" width="860" height="110" rx="10" fill="#f9fafb" stroke="#e5e7eb"/>
+            <text x="50" y="622" style="font-size:10px;font-weight:700;fill:#374151;">DESIGN PRINCIPLE: AI for Config, Code for Runtime</text>
+            <rect x="50" y="635" width="12" height="12" rx="3" fill="#059669"/><text x="70" y="646" style="font-size:9px;fill:#4b5563;">Green = Deterministic services — run per submission, no LLM, zero hallucination risk, predictable cost</text>
+            <rect x="50" y="658" width="12" height="12" rx="3" fill="#6366f1"/><text x="70" y="669" style="font-size:9px;fill:#4b5563;">Purple = AI services — run at config time (new form setup), cached results, human-approved before use</text>
+            <rect x="50" y="681" width="12" height="12" rx="3" fill="#0891b2"/><text x="70" y="692" style="font-size:9px;fill:#4b5563;">Teal = RAG stores — ground LLM in real form data, approved mappings, and insurance domain knowledge</text>
+        </svg>
+    </div>
+
+    <h3>How the Two Modes Work</h3>
+    <div class="g2">
+        <div class="card" style="border-top: 4px solid var(--p);">
+            <h4 style="margin-top:0;color:var(--p);">&#129302; AI Config Mode (One-Time per Form)</h4>
+            <p style="font-size:0.88rem;">When a <strong>new form is uploaded</strong>, the AI pipeline activates:</p>
+            <ol style="font-size:0.86rem;">
+                <li>Vision LLM parses PDF → extracts fields</li>
+                <li>LLM Mapper matches fields to canonical schema</li>
+                <li>LLM detects granularity relationships</li>
+                <li>Human reviews AI suggestions → approves/corrects</li>
+                <li>Approved mappings stored in PostgreSQL → become deterministic config</li>
+            </ol>
+            <p style="font-size:0.82rem;color:var(--g500);">Cost: ~$2-5 per new form (LLM API). Frequency: ~50 forms total.</p>
+        </div>
+        <div class="card" style="border-top: 4px solid var(--g);">
+            <h4 style="margin-top:0;color:var(--g);">&#9889; Deterministic Runtime (Per Submission)</h4>
+            <p style="font-size:0.88rem;">When a <strong>broker fills a submission</strong>, everything is code:</p>
+            <ol style="font-size:0.86rem;">
+                <li>Resolve required forms → deterministic LOB × Carrier lookup</li>
+                <li>Generate unified questionnaire → deterministic field union from DB</li>
+                <li>Derive values → deterministic formulas (SUM, CONCAT, etc.)</li>
+                <li>Validate → deterministic rules from DB</li>
+                <li>Generate PDF → deterministic overlay from stored coordinates</li>
+            </ol>
+            <p style="font-size:0.82rem;color:var(--g500);">Cost: $0 LLM. Latency: &lt;200ms. Hallucination risk: zero.</p>
+        </div>
+    </div>
+
+    <div class="co warn">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"/></svg>
+        <div><p><strong>The Exception — AI Copilot:</strong> One AI service <em>does</em> run at submission time: the broker copilot. But it only <strong>suggests and validates</strong> — it never writes data directly. The broker always confirms. And it uses a <strong>self-hosted local LLM</strong> so PII stays on-premise.</p></div>
+    </div>
+</section>
+
+<!-- ═════════════════════════════════════════ -->
+<!-- ANTI-HALLUCINATION                       -->
+<!-- ═════════════════════════════════════════ -->
+<section class="section" id="hallucination">
+    <div class="sec-head">
+        <div class="sec-icon" style="background:var(--r-light);color:var(--r)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg></div>
+        <h2>Anti-Hallucination Framework</h2>
+    </div>
+
+    <p>This is the most critical question: <strong>How do we use LLMs in insurance without generating false data?</strong> Our answer is a 5-layer defense:</p>
+
+    <div class="dia">
+        <h4>5-Layer Anti-Hallucination Defense</h4>
+        <svg viewBox="0 0 900 480" style="font-family:'Segoe UI',sans-serif;">
+            <defs>
+                <linearGradient id="sh1" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" style="stop-color:#dc2626"/><stop offset="100%" style="stop-color:#f87171"/></linearGradient>
+                <linearGradient id="sh2" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" style="stop-color:#f59e0b"/><stop offset="100%" style="stop-color:#fbbf24"/></linearGradient>
+                <linearGradient id="sh3" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" style="stop-color:#6366f1"/><stop offset="100%" style="stop-color:#818cf8"/></linearGradient>
+                <linearGradient id="sh4" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" style="stop-color:#0891b2"/><stop offset="100%" style="stop-color:#22d3ee"/></linearGradient>
+                <linearGradient id="sh5" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" style="stop-color:#059669"/><stop offset="100%" style="stop-color:#34d399"/></linearGradient>
+            </defs>
+
+            <!-- Layer 1 -->
+            <rect x="20" y="20" width="860" height="72" rx="10" fill="url(#sh1)" opacity="0.95"/>
+            <text x="50" y="50" style="font-size:18px;font-weight:800;fill:#fff;">1</text>
+            <text x="80" y="46" style="font-size:13px;font-weight:700;fill:#fff;">STRUCTURED OUTPUT ONLY</text>
+            <text x="80" y="68" style="font-size:10px;fill:rgba(255,255,255,0.85);">LLM never returns free text. Every response is a JSON schema with typed fields. If the LLM cannot produce valid JSON, the call fails safely.</text>
+            <text x="770" y="58" style="font-size:10px;font-weight:600;fill:#fecaca;text-anchor:middle;">Prevents: gibberish, format errors</text>
+
+            <!-- Layer 2 -->
+            <rect x="20" y="108" width="860" height="72" rx="10" fill="url(#sh2)" opacity="0.95"/>
+            <text x="50" y="138" style="font-size:18px;font-weight:800;fill:#fff;">2</text>
+            <text x="80" y="134" style="font-size:13px;font-weight:700;fill:#fff;">RAG GROUNDING (Retrieval-Augmented Generation)</text>
+            <text x="80" y="156" style="font-size:10px;fill:rgba(255,255,255,0.85);">Every LLM prompt includes retrieved context: actual form field definitions, approved mapping examples, ACORD standards. LLM reasons FROM evidence, not imagination.</text>
+            <text x="770" y="146" style="font-size:10px;font-weight:600;fill:#fef3c7;text-anchor:middle;">Prevents: invented fields, wrong terms</text>
+
+            <!-- Layer 3 -->
+            <rect x="20" y="196" width="860" height="72" rx="10" fill="url(#sh3)" opacity="0.95"/>
+            <text x="50" y="226" style="font-size:18px;font-weight:800;fill:#fff;">3</text>
+            <text x="80" y="222" style="font-size:13px;font-weight:700;fill:#fff;">CHAIN-OF-THOUGHT + SELF-VERIFICATION</text>
+            <text x="80" y="244" style="font-size:10px;fill:rgba(255,255,255,0.85);">LLM must output its reasoning: "I mapped 'FT' → employee_count_fulltime BECAUSE it appears in a table next to 'PT' in the Employees section." A second LLM call verifies the reasoning.</text>
+            <text x="770" y="234" style="font-size:10px;font-weight:600;fill:#e0e7ff;text-anchor:middle;">Prevents: arbitrary mappings</text>
+
+            <!-- Layer 4 -->
+            <rect x="20" y="284" width="860" height="72" rx="10" fill="url(#sh4)" opacity="0.95"/>
+            <text x="50" y="314" style="font-size:18px;font-weight:800;fill:#fff;">4</text>
+            <text x="80" y="310" style="font-size:13px;font-weight:700;fill:#fff;">CONFIDENCE SCORING + ROUTING</text>
+            <text x="80" y="332" style="font-size:10px;fill:rgba(255,255,255,0.85);">Every AI output includes a confidence score. High confidence (>0.9) → auto-approve with audit log. Medium (0.7-0.9) → human review queue. Low (<0.7) → reject, flag for expert.</text>
+            <text x="770" y="322" style="font-size:10px;font-weight:600;fill:#cffafe;text-anchor:middle;">Prevents: silent wrong answers</text>
+
+            <!-- Layer 5 -->
+            <rect x="20" y="372" width="860" height="72" rx="10" fill="url(#sh5)" opacity="0.95"/>
+            <text x="50" y="402" style="font-size:18px;font-weight:800;fill:#fff;">5</text>
+            <text x="80" y="398" style="font-size:13px;font-weight:700;fill:#fff;">DETERMINISTIC EXECUTION AT RUNTIME</text>
+            <text x="80" y="420" style="font-size:10px;fill:rgba(255,255,255,0.85);">Per-submission workflows use ZERO LLM calls. All mappings, derivations, and form-filling use pre-approved, cached, deterministic code. The LLM's job ended when config was approved.</text>
+            <text x="770" y="410" style="font-size:10px;font-weight:600;fill:#d1fae5;text-anchor:middle;">Prevents: runtime hallucination</text>
+
+            <!-- Bottom summary -->
+            <rect x="200" y="460" width="500" height="16" rx="4" fill="#f3f4f6"/>
+            <text x="450" y="473" style="font-size:9px;font-weight:600;fill:#6b7280;text-anchor:middle;">Result: LLM assists at design-time → humans verify → code executes at runtime → zero hallucination in production</text>
+        </svg>
+    </div>
+
+    <h3>Structured Output Example</h3>
+    <p>Every LLM mapping call returns a <strong>typed JSON response</strong> — no free text interpretation needed:</p>
+    <div class="code-label">LLM Structured Response</div>
+<pre><code>{
+  "form_field": "FT",
+  "form_context": {
+    "section": "Employee Information",
+    "form": "ACORD 130 - Workers Compensation",
+    "nearby_fields": ["PT", "Total Emp", "Annual Payroll"],
+    "field_type": "integer"
+  },
+  "mapping": {
+    "canonical_field": "employee_count_fulltime",
+    "confidence": 0.94,
+    "reasoning": "Field labeled 'FT' appears in Employee Information section alongside
+      'PT' (part-time) and 'Total Emp'. In insurance forms, FT is a standard
+      abbreviation for Full-Time. The ACORD 130 Workers Compensation form
+      specifically collects employee counts by employment type.",
+    "alternative_mappings": [
+      {"field": "employee_count_ft_field", "confidence": 0.3,
+       "reason": "Could be field-specific FT, but no office/field distinction on this form"}
+    ]
+  },
+  "verification": {
+    "grounding_source": "ACORD 130 v2024, Section 3, Field 14",
+    "similar_approved_mappings": [
+      "ACORD_126.FT_employees → employee_count_fulltime (approved 2026-01-15)"
+    ]
+  }
+}</code></pre>
+
+    <div class="co ok">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"/></svg>
+        <div><p><strong>Why this works:</strong> The response is machine-parseable, includes explicit reasoning, cites its source (grounding), shows confidence, and references similar <em>already-approved</em> mappings. A human reviewer can verify the logic in seconds, not minutes.</p></div>
+    </div>
+</section>
+
+<!-- ═════════════════════════════════════════ -->
+<!-- DATA MODEL                               -->
+<!-- ═════════════════════════════════════════ -->
+<section class="section" id="data-model">
+    <div class="sec-head">
+        <div class="sec-icon" style="background:var(--c-light);color:var(--c)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></div>
+        <h2>Data Model</h2>
+    </div>
+
+    <p>Same relational core as the traditional approach, but with <strong>AI-specific additions</strong>:</p>
+
+    <div class="dia">
+        <h4>AI-Enhanced Entity Relationship Diagram</h4>
+        <svg viewBox="0 0 900 380" style="font-family:'Segoe UI',sans-serif;">
+            <defs>
+                <linearGradient id="e1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#059669"/><stop offset="100%" style="stop-color:#34d399"/></linearGradient>
+                <linearGradient id="e2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#6366f1"/><stop offset="100%" style="stop-color:#a78bfa"/></linearGradient>
+                <linearGradient id="e3" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#0891b2"/><stop offset="100%" style="stop-color:#67e8f9"/></linearGradient>
+                <linearGradient id="e4" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#d97706"/><stop offset="100%" style="stop-color:#fbbf24"/></linearGradient>
+            </defs>
+            <!-- Core entities -->
+            <rect x="10" y="20" width="180" height="120" rx="8" fill="url(#e1)"/>
+            <text x="100" y="46" style="font-size:12px;font-weight:700;fill:#fff;text-anchor:middle;">Submission</text>
+            <text x="100" y="66" style="font-size:8.5px;fill:rgba(255,255,255,0.8);text-anchor:middle;">id, broker_id, client_id</text>
+            <text x="100" y="82" style="font-size:8.5px;fill:rgba(255,255,255,0.8);text-anchor:middle;">status, lobs[], carriers[]</text>
+            <text x="100" y="98" style="font-size:8.5px;fill:rgba(255,255,255,0.8);text-anchor:middle;">created_at</text>
+            <text x="100" y="120" style="font-size:7px;fill:#d1fae5;text-anchor:middle;">+ ai_copilot_session_id</text>
+
+            <rect x="220" y="20" width="180" height="120" rx="8" fill="url(#e1)" opacity="0.85"/>
+            <text x="310" y="46" style="font-size:12px;font-weight:700;fill:#fff;text-anchor:middle;">CanonicalData</text>
+            <text x="310" y="66" style="font-size:8.5px;fill:rgba(255,255,255,0.8);text-anchor:middle;">submission_id, field_id</text>
+            <text x="310" y="82" style="font-size:8.5px;fill:rgba(255,255,255,0.8);text-anchor:middle;">value (JSONB), confidence</text>
+            <text x="310" y="98" style="font-size:8.5px;fill:rgba(255,255,255,0.8);text-anchor:middle;">source, overridden</text>
+            <text x="310" y="120" style="font-size:7px;fill:#d1fae5;text-anchor:middle;">+ ai_suggested (bool), ai_reasoning</text>
+
+            <rect x="430" y="20" width="180" height="120" rx="8" fill="url(#e2)"/>
+            <text x="520" y="46" style="font-size:12px;font-weight:700;fill:#fff;text-anchor:middle;">FieldMapping</text>
+            <text x="520" y="66" style="font-size:8.5px;fill:rgba(255,255,255,0.8);text-anchor:middle;">canonical_field_id</text>
+            <text x="520" y="82" style="font-size:8.5px;fill:rgba(255,255,255,0.8);text-anchor:middle;">form_field_id</text>
+            <text x="520" y="98" style="font-size:8.5px;fill:rgba(255,255,255,0.8);text-anchor:middle;">transform_rule</text>
+            <text x="520" y="114" style="font-size:7px;fill:#e0e7ff;text-anchor:middle;">+ ai_confidence, ai_reasoning</text>
+            <text x="520" y="128" style="font-size:7px;fill:#e0e7ff;text-anchor:middle;">+ human_verified, verified_by</text>
+
+            <!-- AI-specific entities -->
+            <rect x="640" y="20" width="250" height="120" rx="8" fill="url(#e4)"/>
+            <text x="765" y="38" style="font-size:7px;fill:#fef3c7;text-anchor:middle;">AI-SPECIFIC</text>
+            <text x="765" y="56" style="font-size:12px;font-weight:700;fill:#fff;text-anchor:middle;">MappingAuditLog</text>
+            <text x="765" y="76" style="font-size:8.5px;fill:rgba(255,255,255,0.8);text-anchor:middle;">mapping_id, llm_prompt, llm_response</text>
+            <text x="765" y="92" style="font-size:8.5px;fill:rgba(255,255,255,0.8);text-anchor:middle;">confidence_score, reasoning_chain</text>
+            <text x="765" y="108" style="font-size:8.5px;fill:rgba(255,255,255,0.8);text-anchor:middle;">rag_context_used, model_version</text>
+            <text x="765" y="124" style="font-size:8.5px;fill:rgba(255,255,255,0.8);text-anchor:middle;">human_action (approve/reject/edit)</text>
+
+            <!-- Second row -->
+            <rect x="10" y="180" width="180" height="100" rx="8" fill="url(#e3)"/>
+            <text x="100" y="206" style="font-size:12px;font-weight:700;fill:#fff;text-anchor:middle;">FormTemplate</text>
+            <text x="100" y="226" style="font-size:8.5px;fill:rgba(255,255,255,0.8);text-anchor:middle;">id, name, type, version</text>
+            <text x="100" y="242" style="font-size:8.5px;fill:rgba(255,255,255,0.8);text-anchor:middle;">lob, carrier_id</text>
+            <text x="100" y="260" style="font-size:7px;fill:#cffafe;text-anchor:middle;">+ ai_extraction_status</text>
+
+            <rect x="220" y="180" width="180" height="100" rx="8" fill="url(#e3)" opacity="0.85"/>
+            <text x="310" y="206" style="font-size:12px;font-weight:700;fill:#fff;text-anchor:middle;">CanonicalFieldDef</text>
+            <text x="310" y="226" style="font-size:8.5px;fill:rgba(255,255,255,0.8);text-anchor:middle;">id, name, category</text>
+            <text x="310" y="242" style="font-size:8.5px;fill:rgba(255,255,255,0.8);text-anchor:middle;">granularity, parent_id</text>
+            <text x="310" y="260" style="font-size:7px;fill:#cffafe;text-anchor:middle;">+ llm_description (for RAG)</text>
+            <text x="310" y="274" style="font-size:7px;fill:#cffafe;text-anchor:middle;">+ embedding (vector, 768d)</text>
+
+            <rect x="430" y="180" width="180" height="100" rx="8" fill="url(#e3)" opacity="0.7"/>
+            <text x="520" y="206" style="font-size:12px;font-weight:700;fill:#fff;text-anchor:middle;">FormField</text>
+            <text x="520" y="226" style="font-size:8.5px;fill:rgba(255,255,255,0.8);text-anchor:middle;">id, template_id, label</text>
+            <text x="520" y="242" style="font-size:8.5px;fill:rgba(255,255,255,0.8);text-anchor:middle;">type, section, position</text>
+            <text x="520" y="260" style="font-size:7px;fill:#cffafe;text-anchor:middle;">+ embedding (vector, 768d)</text>
+            <text x="520" y="274" style="font-size:7px;fill:#cffafe;text-anchor:middle;">+ ai_extracted (bool)</text>
+
+            <rect x="640" y="180" width="250" height="100" rx="8" fill="url(#e4)" opacity="0.85"/>
+            <text x="765" y="198" style="font-size:7px;fill:#fef3c7;text-anchor:middle;">AI-SPECIFIC</text>
+            <text x="765" y="216" style="font-size:12px;font-weight:700;fill:#fff;text-anchor:middle;">CopilotInteraction</text>
+            <text x="765" y="236" style="font-size:8.5px;fill:rgba(255,255,255,0.8);text-anchor:middle;">submission_id, field_id</text>
+            <text x="765" y="252" style="font-size:8.5px;fill:rgba(255,255,255,0.8);text-anchor:middle;">suggestion_type, suggestion_value</text>
+            <text x="765" y="268" style="font-size:8.5px;fill:rgba(255,255,255,0.8);text-anchor:middle;">broker_action (accept/reject/modify)</text>
+
+            <!-- Connections -->
+            <line x1="190" y1="80" x2="218" y2="80" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#a2)"/>
+            <line x1="400" y1="80" x2="428" y2="80" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#a2)"/>
+            <line x1="610" y1="80" x2="638" y2="80" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#a2)"/>
+            <line x1="100" y1="140" x2="100" y2="178" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#a2)"/>
+            <line x1="310" y1="140" x2="310" y2="178" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#a2)"/>
+            <line x1="520" y1="140" x2="520" y2="178" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#a2)"/>
+
+            <!-- Legend -->
+            <rect x="10" y="310" width="880" height="55" rx="8" fill="#f9fafb" stroke="#e5e7eb"/>
+            <rect x="30" y="328" width="10" height="10" rx="3" fill="#059669"/><text x="48" y="338" style="font-size:8.5px;fill:#4b5563;">Standard fields (same as traditional approach)</text>
+            <rect x="280" y="328" width="10" height="10" rx="3" fill="#0891b2"/><text x="298" y="338" style="font-size:8.5px;fill:#4b5563;">+ AI enrichments (embeddings, LLM descriptions)</text>
+            <rect x="530" y="328" width="10" height="10" rx="3" fill="#d97706"/><text x="548" y="338" style="font-size:8.5px;fill:#4b5563;">New AI-specific entities (audit log, copilot interactions)</text>
+        </svg>
+    </div>
+
+    <div class="co info">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"/></svg>
+        <div>
+            <p><strong>Key AI additions to the data model:</strong> Every entity gains an embedding vector (stored in pgvector) for RAG retrieval. FieldMapping gains <code>ai_confidence</code>, <code>ai_reasoning</code>, and <code>human_verified</code>. A <code>MappingAuditLog</code> stores every LLM call's prompt, response, and human action — full traceability. A <code>CopilotInteraction</code> table tracks every AI suggestion and broker response for continuous improvement.</p>
+        </div>
+    </div>
+
+    <h3>Granularity Hierarchy — Same Tree, AI-Built</h3>
+    <p>The hierarchical field model is identical to the traditional approach but the <strong>tree is built by the LLM</strong> during form ingestion — not manually:</p>
+    <div class="code-label">LLM Prompt (Hierarchy Detection)</div>
+<pre><code>Given these extracted form fields from ACORD 130 Workers Comp:
+  - "Total Employees" (integer)
+  - "Full-Time Employees" (integer)
+  - "Part-Time Employees" (integer)
+
+And these from Carrier XYZ Supplement:
+  - "FT Field" (integer), "FT Office" (integer)
+  - "PT Field" (integer), "PT Office" (integer)
+
+Identify hierarchical relationships. Output JSON:
+{
+  "hierarchies": [
+    {
+      "root": "employee_count",
+      "derivation": "SUM(children)",
+      "children": [
+        {"name": "employee_count_fulltime", "derivation": "SUM(children)",
+         "children": [
+           {"name": "employee_count_ft_field"},
+           {"name": "employee_count_ft_office"}
+         ]},
+        {"name": "employee_count_parttime", ...}
+      ]
+    }
+  ]
+}
+// → Human reviews → stored as deterministic derivation rules</code></pre>
+</section>
+
+<!-- ═════════════════════════════════════════ -->
+<!-- AI PIPELINES                             -->
+<!-- ═════════════════════════════════════════ -->
+<section class="section" id="pipelines">
+    <div class="sec-head">
+        <div class="sec-icon" style="background:var(--p-light);color:var(--p)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg></div>
+        <h2>AI Pipelines — Detailed Flows</h2>
+    </div>
+
+    <h3>Pipeline 1: AI Form Ingestion</h3>
+    <p>When a new form PDF is uploaded, this pipeline extracts structure and creates mappings:</p>
+
+    <div class="dia">
+        <h4>AI Form Ingestion Pipeline</h4>
+        <svg viewBox="0 0 900 500" style="font-family:'Segoe UI',sans-serif;">
+            <defs>
+                <linearGradient id="step" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" style="stop-color:#6366f1"/><stop offset="100%" style="stop-color:#818cf8"/></linearGradient>
+                <linearGradient id="guard" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" style="stop-color:#f59e0b"/><stop offset="100%" style="stop-color:#fbbf24"/></linearGradient>
+                <linearGradient id="hum" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" style="stop-color:#059669"/><stop offset="100%" style="stop-color:#34d399"/></linearGradient>
+            </defs>
+
+            <!-- Step 1 -->
+            <rect x="20" y="20" width="180" height="80" rx="10" fill="url(#step)"/>
+            <text x="110" y="42" style="font-size:9px;font-weight:700;fill:#c7d2fe;text-anchor:middle;">STEP 1</text>
+            <text x="110" y="60" style="font-size:11px;font-weight:700;fill:#fff;text-anchor:middle;">Upload PDF</text>
+            <text x="110" y="78" style="font-size:8px;fill:rgba(255,255,255,0.8);text-anchor:middle;">Store in S3, extract images</text>
+            <text x="110" y="90" style="font-size:8px;fill:rgba(255,255,255,0.8);text-anchor:middle;">per page</text>
+
+            <!-- Arrow -->
+            <line x1="200" y1="60" x2="230" y2="60" stroke="#a78bfa" stroke-width="2" marker-end="url(#a2)"/>
+
+            <!-- Step 2 -->
+            <rect x="235" y="20" width="180" height="80" rx="10" fill="url(#step)"/>
+            <text x="325" y="42" style="font-size:9px;font-weight:700;fill:#c7d2fe;text-anchor:middle;">STEP 2</text>
+            <text x="325" y="60" style="font-size:11px;font-weight:700;fill:#fff;text-anchor:middle;">Vision LLM Parse</text>
+            <text x="325" y="78" style="font-size:8px;fill:rgba(255,255,255,0.8);text-anchor:middle;">GPT-4V reads each page</text>
+            <text x="325" y="90" style="font-size:8px;fill:rgba(255,255,255,0.8);text-anchor:middle;">→ structured field list</text>
+
+            <line x1="415" y1="60" x2="445" y2="60" stroke="#a78bfa" stroke-width="2" marker-end="url(#a2)"/>
+
+            <!-- Guardrail -->
+            <rect x="450" y="20" width="180" height="80" rx="10" fill="url(#guard)"/>
+            <text x="540" y="42" style="font-size:9px;font-weight:700;fill:#78350f;text-anchor:middle;">&#128737; GUARDRAIL</text>
+            <text x="540" y="60" style="font-size:11px;font-weight:700;fill:#fff;text-anchor:middle;">Extraction Validator</text>
+            <text x="540" y="78" style="font-size:8px;fill:rgba(255,255,255,0.8);text-anchor:middle;">Compare field count vs</text>
+            <text x="540" y="90" style="font-size:8px;fill:rgba(255,255,255,0.8);text-anchor:middle;">heuristic (page density)</text>
+
+            <line x1="630" y1="60" x2="660" y2="60" stroke="#a78bfa" stroke-width="2" marker-end="url(#a2)"/>
+
+            <!-- Step 3 -->
+            <rect x="665" y="20" width="215" height="80" rx="10" fill="url(#step)"/>
+            <text x="773" y="42" style="font-size:9px;font-weight:700;fill:#c7d2fe;text-anchor:middle;">STEP 3</text>
+            <text x="773" y="60" style="font-size:11px;font-weight:700;fill:#fff;text-anchor:middle;">LLM Semantic Mapper</text>
+            <text x="773" y="78" style="font-size:8px;fill:rgba(255,255,255,0.8);text-anchor:middle;">Map each field → canonical schema</text>
+            <text x="773" y="90" style="font-size:8px;fill:rgba(255,255,255,0.8);text-anchor:middle;">RAG: similar approved mappings</text>
+
+            <!-- Down arrow from step 3 -->
+            <line x1="773" y1="100" x2="773" y2="130" stroke="#a78bfa" stroke-width="2" marker-end="url(#a2)"/>
+
+            <!-- Step 4 - verification -->
+            <rect x="665" y="135" width="215" height="80" rx="10" fill="url(#guard)"/>
+            <text x="773" y="157" style="font-size:9px;font-weight:700;fill:#78350f;text-anchor:middle;">&#128737; STEP 4: SELF-VERIFY</text>
+            <text x="773" y="175" style="font-size:11px;font-weight:700;fill:#fff;text-anchor:middle;">LLM Cross-Check</text>
+            <text x="773" y="193" style="font-size:8px;fill:rgba(255,255,255,0.8);text-anchor:middle;">2nd LLM call: "Does this mapping</text>
+            <text x="773" y="205" style="font-size:8px;fill:rgba(255,255,255,0.8);text-anchor:middle;">make sense? Check reasoning."</text>
+
+            <!-- Down arrow -->
+            <line x1="773" y1="215" x2="773" y2="245" stroke="#a78bfa" stroke-width="2" marker-end="url(#a2)"/>
+
+            <!-- Confidence routing -->
+            <rect x="610" y="250" width="280" height="60" rx="10" fill="#f3f4f6" stroke="#d1d5db"/>
+            <text x="750" y="275" style="font-size:11px;font-weight:700;fill:#374151;text-anchor:middle;">Confidence Router</text>
+            <text x="750" y="295" style="font-size:9px;fill:#6b7280;text-anchor:middle;">High (&gt;0.9) | Medium (0.7-0.9) | Low (&lt;0.7)</text>
+
+            <!-- Three paths -->
+            <!-- High confidence -->
+            <line x1="660" y1="310" x2="180" y2="370" stroke="#10b981" stroke-width="2" marker-end="url(#a2)"/>
+            <rect x="20" y="350" width="260" height="70" rx="10" fill="url(#hum)"/>
+            <text x="150" y="376" style="font-size:11px;font-weight:700;fill:#fff;text-anchor:middle;">&#9989; Auto-Approve + Audit Log</text>
+            <text x="150" y="396" style="font-size:8.5px;fill:rgba(255,255,255,0.8);text-anchor:middle;">~60% of fields. Stored as verified mapping.</text>
+            <text x="150" y="410" style="font-size:8.5px;fill:rgba(255,255,255,0.8);text-anchor:middle;">Batch human audit quarterly.</text>
+
+            <!-- Medium confidence -->
+            <line x1="750" y1="310" x2="450" y2="370" stroke="#f59e0b" stroke-width="2" marker-end="url(#a2)"/>
+            <rect x="310" y="350" width="260" height="70" rx="10" fill="#fef3c7" stroke="#fcd34d"/>
+            <text x="440" y="376" style="font-size:11px;font-weight:700;fill:#92400e;text-anchor:middle;">&#128269; Human Review Queue</text>
+            <text x="440" y="396" style="font-size:8.5px;fill:#a16207;text-anchor:middle;">~30% of fields. Reviewer sees AI suggestion</text>
+            <text x="440" y="410" style="font-size:8.5px;fill:#a16207;text-anchor:middle;">+ reasoning + alternatives. Quick accept/edit.</text>
+
+            <!-- Low confidence -->
+            <line x1="840" y1="310" x2="750" y2="370" stroke="#ef4444" stroke-width="2" marker-end="url(#a2)"/>
+            <rect x="600" y="350" width="280" height="70" rx="10" fill="#fee2e2" stroke="#fca5a5"/>
+            <text x="740" y="376" style="font-size:11px;font-weight:700;fill:#991b1b;text-anchor:middle;">&#9888; Expert Manual Mapping</text>
+            <text x="740" y="396" style="font-size:8.5px;fill:#b91c1c;text-anchor:middle;">~10% of fields. Domain expert maps manually.</text>
+            <text x="740" y="410" style="font-size:8.5px;fill:#b91c1c;text-anchor:middle;">Correction feeds back to fine-tune model.</text>
+
+            <!-- All paths converge -->
+            <line x1="150" y1="420" x2="450" y2="455" stroke="#94a3b8" stroke-width="1.5"/>
+            <line x1="440" y1="420" x2="450" y2="455" stroke="#94a3b8" stroke-width="1.5"/>
+            <line x1="740" y1="420" x2="450" y2="455" stroke="#94a3b8" stroke-width="1.5"/>
+            <rect x="330" y="455" width="240" height="36" rx="8" fill="#059669"/>
+            <text x="450" y="478" style="font-size:11px;font-weight:700;fill:#fff;text-anchor:middle;">Verified Mappings → PostgreSQL</text>
+        </svg>
+    </div>
+
+    <h3>Pipeline 2: AI Broker Copilot</h3>
+    <p>During submission, a sidebar AI copilot assists the broker — powered by a <strong>self-hosted LLM</strong> for privacy:</p>
+
+    <div class="dia">
+        <h4>AI Copilot — Broker Assistance Flow</h4>
+        <svg viewBox="0 0 900 350" style="font-family:'Segoe UI',sans-serif;">
+            <defs>
+                <linearGradient id="cp1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#6366f1"/><stop offset="100%" style="stop-color:#a78bfa"/></linearGradient>
+                <linearGradient id="cp2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#059669"/><stop offset="100%" style="stop-color:#34d399"/></linearGradient>
+            </defs>
+            <!-- Broker input -->
+            <rect x="20" y="50" width="170" height="70" rx="10" fill="#1e1b4b"/>
+            <text x="105" y="78" style="font-size:11px;font-weight:700;fill:#fff;text-anchor:middle;">Broker Types</text>
+            <text x="105" y="98" style="font-size:9px;fill:rgba(255,255,255,0.7);text-anchor:middle;">into a form field...</text>
+
+            <!-- Three copilot actions -->
+            <line x1="190" y1="70" x2="230" y2="40" stroke="#a78bfa" stroke-width="1.5" marker-end="url(#a2)"/>
+            <line x1="190" y1="85" x2="230" y2="85" stroke="#a78bfa" stroke-width="1.5" marker-end="url(#a2)"/>
+            <line x1="190" y1="100" x2="230" y2="135" stroke="#a78bfa" stroke-width="1.5" marker-end="url(#a2)"/>
+
+            <!-- Action 1: Smart Suggest -->
+            <rect x="235" y="10" width="250" height="58" rx="8" fill="url(#cp1)"/>
+            <text x="360" y="33" style="font-size:10px;font-weight:700;fill:#fff;text-anchor:middle;">&#128161; Smart Suggest</text>
+            <text x="360" y="50" style="font-size:8px;fill:rgba(255,255,255,0.8);text-anchor:middle;">"Based on your SIC code 1521, your NAICS</text>
+            <text x="360" y="62" style="font-size:8px;fill:rgba(255,255,255,0.8);text-anchor:middle;">is likely 236220 (Commercial Building)"</text>
+
+            <!-- Action 2: Consistency Check -->
+            <rect x="235" y="78" width="250" height="58" rx="8" fill="url(#cp1)" opacity="0.85"/>
+            <text x="360" y="100" style="font-size:10px;font-weight:700;fill:#fff;text-anchor:middle;">&#9888; Consistency Alert</text>
+            <text x="360" y="118" style="font-size:8px;fill:rgba(255,255,255,0.8);text-anchor:middle;">"You entered 50 total employees but 30 FT</text>
+            <text x="360" y="130" style="font-size:8px;fill:rgba(255,255,255,0.8);text-anchor:middle;">+ 25 PT = 55. Please verify."</text>
+
+            <!-- Action 3: Missing Data -->
+            <rect x="235" y="148" width="250" height="58" rx="8" fill="url(#cp1)" opacity="0.7"/>
+            <text x="360" y="170" style="font-size:10px;font-weight:700;fill:#fff;text-anchor:middle;">&#128203; Missing Data Helper</text>
+            <text x="360" y="188" style="font-size:8px;fill:rgba(255,255,255,0.8);text-anchor:middle;">"Hartford GL supplement needs OSHA EMR.</text>
+            <text x="360" y="200" style="font-size:8px;fill:rgba(255,255,255,0.8);text-anchor:middle;">This is usually on the WC experience mod form."</text>
+
+            <!-- Right side: how it works -->
+            <line x1="485" y1="85" x2="530" y2="85" stroke="#34d399" stroke-width="2" marker-end="url(#a2)"/>
+
+            <rect x="535" y="15" width="345" height="265" rx="12" fill="#f0fdf4" stroke="#bbf7d0"/>
+            <text x="560" y="38" style="font-size:9px;fill:#6b7280;text-transform:uppercase;letter-spacing:1px;">How It Works (Privacy-Safe)</text>
+
+            <rect x="555" y="52" width="305" height="42" rx="6" fill="url(#cp2)"/>
+            <text x="708" y="72" style="font-size:10px;font-weight:600;fill:#fff;text-anchor:middle;">1. Collect context: field, section, existing answers</text>
+            <text x="708" y="86" style="font-size:8px;fill:rgba(255,255,255,0.8);text-anchor:middle;">No PII sent to cloud — all processing local</text>
+
+            <rect x="555" y="104" width="305" height="34" rx="6" fill="url(#cp2)" opacity="0.85"/>
+            <text x="708" y="126" style="font-size:10px;font-weight:600;fill:#fff;text-anchor:middle;">2. Query local Llama 3 with RAG context</text>
+
+            <rect x="555" y="148" width="305" height="34" rx="6" fill="url(#cp2)" opacity="0.7"/>
+            <text x="708" y="170" style="font-size:10px;font-weight:600;fill:#fff;text-anchor:middle;">3. Get structured suggestion + confidence</text>
+
+            <rect x="555" y="192" width="305" height="34" rx="6" fill="#fef3c7" stroke="#fcd34d"/>
+            <text x="708" y="214" style="font-size:10px;font-weight:600;fill:#92400e;text-anchor:middle;">4. Show to broker with "Accept / Ignore"</text>
+
+            <rect x="555" y="236" width="305" height="34" rx="6" fill="#e0e7ff" stroke="#a5b4fc"/>
+            <text x="708" y="258" style="font-size:10px;font-weight:600;fill:#4338ca;text-anchor:middle;">5. Log interaction → improve model over time</text>
+
+            <!-- Bottom note -->
+            <rect x="20" y="295" width="860" height="40" rx="8" fill="#f9fafb" stroke="#e5e7eb"/>
+            <text x="450" y="320" style="font-size:10px;font-weight:600;fill:#4b5563;text-anchor:middle;">&#128274; Privacy guarantee: Copilot uses self-hosted Llama 3 (8B). All PII stays on-premise. Cloud LLM only used for form structure (no PII).</text>
+        </svg>
+    </div>
+
+    <h3>Pipeline 3: Submission Runtime (Zero AI)</h3>
+    <div class="flow">
+        <div class="flow-s"><div class="flow-n" style="background:var(--g)">1</div><div class="flow-c"><h5>Resolve Forms</h5><p>Deterministic lookup: LOBs × Carriers → form templates from PostgreSQL. No LLM.</p></div></div>
+        <div class="flow-s"><div class="flow-n" style="background:var(--g)">2</div><div class="flow-c"><h5>Generate Unified Questionnaire</h5><p>Deterministic union of canonical fields. Granularity = max(required by all forms). No LLM.</p></div></div>
+        <div class="flow-s"><div class="flow-n" style="background:var(--g)">3</div><div class="flow-c"><h5>Broker Fills Form + Copilot Assists</h5><p>Deterministic form rendering. Copilot is optional sidebar (local LLM). Data writes go to PostgreSQL.</p></div></div>
+        <div class="flow-s"><div class="flow-n" style="background:var(--g)">4</div><div class="flow-c"><h5>Validate &amp; Derive</h5><p>Deterministic validation rules + deterministic derivation formulas (SUM, COALESCE). No LLM.</p></div></div>
+        <div class="flow-s"><div class="flow-n" style="background:var(--g)">5</div><div class="flow-c"><h5>Per-Form Preview</h5><p>Deterministic mapping: canonical data → form fields via FieldMapping table. Broker reviews.</p></div></div>
+        <div class="flow-s"><div class="flow-n" style="background:var(--g)">6</div><div class="flow-c"><h5>Generate PDFs</h5><p>Deterministic PDF overlay at stored coordinates. Output validated against expected field positions.</p></div></div>
+    </div>
+    <div class="co ok">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"/></svg>
+        <div><p><strong>Result:</strong> 10,000 submissions/month run on pure deterministic code. Zero LLM calls. Zero hallucination risk. Sub-200ms response times. Total LLM cost for runtime: <strong>$0</strong>.</p></div>
+    </div>
+</section>
+
+<!-- ═════════════════════════════════════════ -->
+<!-- KEY DECISIONS                            -->
+<!-- ═════════════════════════════════════════ -->
+<section class="section" id="decisions" style="scroll-margin-top:65px;">
+    <h3>Key Technical Decisions</h3>
+
+    <div class="dec"><div class="dec-h"><div class="dec-n">1</div><h4>Cloud LLM for Mapping vs. Self-Hosted for Everything</h4></div>
+    <div class="dec-b">
+        <div class="tw"><table><thead><tr><th>Option</th><th>Pros</th><th>Cons</th></tr></thead><tbody>
+            <tr><td><span class="tag p">Cloud only (GPT-4o)</span></td><td>Best accuracy, easiest to use</td><td>PII risk, ongoing cost, vendor lock-in</td></tr>
+            <tr><td><span class="tag c">Self-hosted only</span></td><td>Full privacy, zero API cost</td><td>Weaker accuracy for complex mapping, GPU cost</td></tr>
+            <tr><td><span class="tag g">Hybrid (Recommended)</span></td><td>Best of both — privacy where needed, accuracy where needed</td><td>Two models to manage</td></tr>
+        </tbody></table></div>
+        <div class="rec"><svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"/></svg> Hybrid: Cloud LLM for form structure mapping (no PII), Self-hosted for runtime copilot (PII present)</div>
+        <p>Mapping prompts contain only field labels, section names, and form structure — zero PII. This is safe for cloud APIs. The copilot sees actual insurance data, so it must run on a self-hosted model.</p>
+    </div></div>
+
+    <div class="dec"><div class="dec-h"><div class="dec-n">2</div><h4>RAG vs. Fine-Tuning for Domain Knowledge</h4></div>
+    <div class="dec-b">
+        <div class="rec"><svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"/></svg> RAG-first (Phase 1), Fine-tuning later (Phase 2)</div>
+        <p>RAG is faster to implement, easier to update (just add documents to vector store), and more transparent (you can see what context was retrieved). Fine-tuning requires ~1,000+ high-quality examples — we'll have those after Phase 1 human reviews. Fine-tune the self-hosted model in Phase 2 for better copilot accuracy.</p>
+    </div></div>
+
+    <div class="dec"><div class="dec-h"><div class="dec-n">3</div><h4>Unified Questionnaire vs. Form-by-Form</h4></div>
+    <div class="dec-b">
+        <div class="rec"><svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"/></svg> Unified Questionnaire — broker fills once, system distributes to all forms</div>
+        <p>Same as traditional approach. This is fundamental to achieving 50%+ time reduction. AI makes it <em>easier to build</em> (LLM figures out the deduplication) but the UX concept is the same.</p>
+    </div></div>
+
+    <div class="g2">
+        <div class="dec"><div class="dec-h"><div class="dec-n">4</div><h4>PostgreSQL + pgvector</h4></div><div class="dec-b"><p>One database for relational data AND vector embeddings. No separate vector DB needed at our scale (4,000 embeddings). Simplifies ops massively.</p></div></div>
+        <div class="dec"><div class="dec-h"><div class="dec-n">5</div><h4>PDF Overlay (not regeneration)</h4></div><div class="dec-b"><p>Insurance forms are legally recognized layouts. Preserve exact appearance. AI helps <em>map</em> field coordinates from Vision LLM during ingestion.</p></div></div>
+    </div>
+
+    <h3>Extensibility, Versioning &amp; Edge Cases</h3>
+    <p>A system that maps 50 forms today must gracefully handle growth and change tomorrow:</p>
+    <div class="g2">
+        <div class="card" style="border-left:4px solid var(--p);">
+            <div class="card-t"><span class="num" style="background:var(--p)">+</span> Adding a New Form</div>
+            <p style="font-size:0.88rem;">Upload PDF → AI ingestion pipeline runs → extracts fields → maps to canonical schema → human reviews → approved mappings become deterministic config. <strong>No code changes required.</strong> Time: ~1-2 hours (mostly human review). The AI pipeline is the extensibility mechanism — it turns "add a form" from a dev task into an ops task.</p>
+        </div>
+        <div class="card" style="border-left:4px solid var(--g);">
+            <div class="card-t"><span class="num" style="background:var(--g)">+</span> Adding a New LOB</div>
+            <p style="font-size:0.88rem;">New LOB = new set of canonical fields + new forms. Add canonical field definitions to <code>CanonicalFieldDef</code> table, upload LOB forms through pipeline. AI uses RAG context from existing LOBs for cross-LOB field reuse (e.g., "Business Name" is the same across all LOBs). <strong>Schema changes: zero. Code changes: zero.</strong></p>
+        </div>
+        <div class="card" style="border-left:4px solid var(--o);">
+            <div class="card-t"><span class="num" style="background:var(--o)">&#8635;</span> Form Version Updates</div>
+            <p style="font-size:0.88rem;">When a carrier releases a new form version: upload new PDF → AI compares extracted fields to previous version → flags <strong>added, removed, and changed</strong> fields → generates differential mapping → human reviews only the delta. Previous version mappings preserved with <code>version</code> column in <code>FormTemplate</code>. Both versions supported simultaneously during transition period.</p>
+        </div>
+        <div class="card" style="border-left:4px solid var(--c);">
+            <div class="card-t"><span class="num" style="background:var(--c)">!</span> Edge Cases Handled</div>
+            <ul style="font-size:0.86rem;">
+                <li><strong>Conditional fields</strong> ("SSN if Sole Prop, FEIN otherwise"): LLM outputs conditional mapping rules with conditions stored as JSON logic in <code>FieldMapping.transform_rule</code></li>
+                <li><strong>Partial submissions</strong>: System tracks completion % per form, highlights missing required fields, allows save-as-draft</li>
+                <li><strong>Multi-state submissions</strong>: State-specific form variants handled via carrier + state composite key in <code>FormTemplate</code></li>
+                <li><strong>Non-standard PDFs</strong> (scanned, handwritten): Fallback to OCR + manual entry; AI flags low-quality extractions for human handling</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<!-- ═════════════════════════════════════════ -->
+<!-- EXECUTION PLAN                           -->
+<!-- ═════════════════════════════════════════ -->
+<section class="section" id="execution">
+    <div class="sec-head">
+        <div class="sec-icon" style="background:var(--o-light);color:var(--o)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+        <h2>Part 3: Execution Plan</h2>
+        <span class="badge">20% Weight</span>
+    </div>
+
+    <h3>Phasing</h3>
+    <div class="g3">
+        <div class="card" style="border-top:4px solid var(--p);">
+            <span class="tag p">MVP — v1.0</span><span style="font-size:0.76rem;color:var(--g400);margin-left:8px;">~14 weeks</span>
+            <h4 style="margin-top:8px;">"AI-Powered Core"</h4>
+            <ul style="font-size:0.86rem;"><li>3 LOBs (GL, WC, BOP), 10 forms, 5 carriers</li><li>AI form ingestion pipeline (Vision LLM + mapping)</li><li>Unified questionnaire (deterministic runtime)</li><li>PDF overlay output</li><li>Basic copilot (consistency checks only)</li><li>Mapping review admin UI</li></ul>
+        </div>
+        <div class="card" style="border-top:4px solid var(--g);">
+            <span class="tag g">v2.0</span>
+            <h4 style="margin-top:8px;">"Intelligent Assistant"</h4>
+            <ul style="font-size:0.86rem;"><li>6 LOBs, 35 forms, 15+ carriers</li><li>Full copilot: suggest, explain, validate</li><li>Fine-tuned local LLM</li><li>Renewal auto-fill from prior year</li><li>AMS integration (Epic, AMS360)</li><li>Underwriter portal</li></ul>
+        </div>
+        <div class="card" style="border-top:4px solid var(--c);">
+            <span class="tag c">v3.0</span>
+            <h4 style="margin-top:8px;">"AI Platform"</h4>
+            <ul style="font-size:0.86rem;"><li>50+ forms, self-service form upload</li><li>AI auto-drafts full submissions from client docs</li><li>Carrier API ecosystem</li><li>Multi-agent: auto-extract from loss runs, certificates</li><li>E-signature, analytics</li></ul>
+        </div>
+    </div>
+
+    <h3>MVP Timeline</h3>
+    <div class="card">
+        <div class="gantt">
+            <div style="display:flex; margin-left:150px; margin-bottom:8px;"><span style="flex:1;text-align:center;font-size:0.68rem;color:var(--g400)">W1</span><span style="flex:1;text-align:center;font-size:0.68rem;color:var(--g400)">W2</span><span style="flex:1;text-align:center;font-size:0.68rem;color:var(--g400)">W3</span><span style="flex:1;text-align:center;font-size:0.68rem;color:var(--g400)">W4</span><span style="flex:1;text-align:center;font-size:0.68rem;color:var(--g400)">W5</span><span style="flex:1;text-align:center;font-size:0.68rem;color:var(--g400)">W6</span><span style="flex:1;text-align:center;font-size:0.68rem;color:var(--g400)">W7</span><span style="flex:1;text-align:center;font-size:0.68rem;color:var(--g400)">W8</span><span style="flex:1;text-align:center;font-size:0.68rem;color:var(--g400)">W9</span><span style="flex:1;text-align:center;font-size:0.68rem;color:var(--g400)">W10</span><span style="flex:1;text-align:center;font-size:0.68rem;color:var(--g400)">W11</span><span style="flex:1;text-align:center;font-size:0.68rem;color:var(--g400)">W12</span><span style="flex:1;text-align:center;font-size:0.68rem;color:var(--g400)">W13</span><span style="flex:1;text-align:center;font-size:0.68rem;color:var(--g400)">W14</span></div>
+            <div class="gantt-r"><div class="gantt-l">Foundation + Schema</div><div class="gantt-t"><div class="gantt-b" style="left:0%;width:17.8%;background:linear-gradient(90deg,#6366f1,#818cf8);">W1-2.5</div></div></div>
+            <div class="gantt-r"><div class="gantt-l">AI Ingestion Pipeline</div><div class="gantt-t"><div class="gantt-b" style="left:14.3%;width:25%;background:linear-gradient(90deg,#7c3aed,#a78bfa);">W3-6</div></div></div>
+            <div class="gantt-r"><div class="gantt-l">Core Services</div><div class="gantt-t"><div class="gantt-b" style="left:21.4%;width:28.6%;background:linear-gradient(90deg,#059669,#34d399);">W4-8</div></div></div>
+            <div class="gantt-r"><div class="gantt-l">Frontend + Copilot</div><div class="gantt-t"><div class="gantt-b" style="left:28.6%;width:35.7%;background:linear-gradient(90deg,#d97706,#fbbf24);">W5-10</div></div></div>
+            <div class="gantt-r"><div class="gantt-l">PDF Output</div><div class="gantt-t"><div class="gantt-b" style="left:50%;width:21.4%;background:linear-gradient(90deg,#dc2626,#f87171);">W8-11</div></div></div>
+            <div class="gantt-r"><div class="gantt-l">QA + Integration</div><div class="gantt-t"><div class="gantt-b" style="left:71.4%;width:14.3%;background:linear-gradient(90deg,#0891b2,#67e8f9);">W11-13</div></div></div>
+            <div class="gantt-r"><div class="gantt-l">Beta Launch</div><div class="gantt-t"><div class="gantt-b" style="left:85.7%;width:14.3%;background:linear-gradient(90deg,#16a34a,#86efac);">W13-14</div></div></div>
+        </div>
+        <p style="text-align:center;font-size:0.84rem;color:var(--g500);margin:8px 0 0;"><strong>14 weeks (3.5 months)</strong> — 2 weeks faster than traditional approach because AI automates form ingestion &amp; mapping</p>
+    </div>
+
+    <h3>Risks &amp; Mitigations</h3>
+    <div class="tw">
+        <table>
+            <thead><tr><th>Risk</th><th>Impact</th><th>Likelihood</th><th>Mitigation</th></tr></thead>
+            <tbody>
+                <tr><td><strong>LLM mapping accuracy below target</strong> (&lt;90% on first pass)</td><td style="color:var(--r)">High</td><td>Medium</td><td>MVP includes human-in-the-loop for all mappings. Even at 60% accuracy, it's still faster than manual mapping. RAG improves with each correction. Fallback: increase human review threshold.</td></tr>
+                <tr><td><strong>OpenAI API deprecation / pricing change</strong></td><td style="color:var(--o)">Medium</td><td>Medium</td><td>LangChain abstraction layer makes model swapping trivial. Anthropic Claude as backup. All mapping prompts are model-agnostic. Phase 2 fine-tunes self-hosted model as long-term hedge.</td></tr>
+                <tr><td><strong>PDF parsing failures</strong> (complex layouts, scanned forms)</td><td style="color:var(--o)">Medium</td><td>High</td><td>Dual approach: Vision LLM + traditional parser (PyPDF2). Low-confidence extractions flagged for manual entry. Start with cleanest carrier forms (ACORD) for MVP.</td></tr>
+                <tr><td><strong>Team AI skill gap</strong></td><td style="color:var(--o)">Medium</td><td>Medium</td><td>Architecture intentionally minimizes AI complexity at runtime (it's all traditional code). AI complexity isolated to ingestion pipeline + copilot. 1 ML engineer manages AI; others work on standard backend/frontend.</td></tr>
+                <tr><td><strong>Broker resistance to AI-assisted forms</strong></td><td style="color:var(--r)">High</td><td>Low</td><td>Copilot is optional sidebar — brokers can ignore it entirely. AI is invisible in runtime (deterministic code). Early beta with 3-5 friendly brokers for feedback. Transparency: show "AI suggested this because...".</td></tr>
+                <tr><td><strong>Scope creep — too many forms in MVP</strong></td><td style="color:var(--o)">Medium</td><td>High</td><td>Hard cap: 3 LOBs, 10 forms, 5 carriers for MVP. Additional forms are a Phase 2 operations task (not dev), enabled by the AI pipeline built in Phase 1.</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h3>Success Metrics</h3>
+    <div class="kpi-g">
+        <div class="kpi" style="border-top:3px solid var(--p);"><div class="kpi-n">Data Entry Time</div><div class="kpi-v" style="color:var(--p)">50%+ ↓</div><div class="kpi-d">60-90 min → &lt;30 min</div></div>
+        <div class="kpi" style="border-top:3px solid var(--g);"><div class="kpi-n">Mapping Accuracy</div><div class="kpi-v" style="color:var(--g)">99.5%+</div><div class="kpi-d">Post human-review</div></div>
+        <div class="kpi" style="border-top:3px solid var(--b);"><div class="kpi-n">New Form Time</div><div class="kpi-v" style="color:var(--b)">&lt;2 hrs</div><div class="kpi-d">AI maps, human reviews</div></div>
+        <div class="kpi" style="border-top:3px solid var(--o);"><div class="kpi-n">LLM Runtime Cost</div><div class="kpi-v" style="color:var(--o)">$0</div><div class="kpi-d">Deterministic execution</div></div>
+    </div>
+</section>
+
+<!-- ═════════════════════════════════════════ -->
+<!-- DEEP DIVE                                -->
+<!-- ═════════════════════════════════════════ -->
+<section class="section" id="deep-dive">
+    <div class="sec-head">
+        <div class="sec-icon" style="background:var(--pk-light);color:var(--pk)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg></div>
+        <h2>Part 4: Deep Dive — AI Mapping &amp; Matching</h2>
+        <span class="badge">10% Weight (Option B)</span>
+    </div>
+
+    <h3>The LLM Prompt Engineering Strategy</h3>
+    <p>The core of the AI mapping system is a carefully engineered <strong>multi-step prompting pipeline</strong>:</p>
+
+    <div class="dia">
+        <h4>LLM Mapping Prompt Chain</h4>
+        <svg viewBox="0 0 900 420" style="font-family:'Segoe UI',sans-serif;">
+            <defs>
+                <linearGradient id="pp" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" style="stop-color:#6366f1"/><stop offset="100%" style="stop-color:#818cf8"/></linearGradient>
+            </defs>
+
+            <!-- Step 1 -->
+            <rect x="20" y="20" width="400" height="100" rx="10" fill="url(#pp)"/>
+            <text x="40" y="42" style="font-size:9px;font-weight:700;fill:#c7d2fe;">PROMPT 1: Classification</text>
+            <text x="40" y="62" style="font-size:10px;font-weight:600;fill:#fff;">"Given this form field, classify its category:"</text>
+            <text x="40" y="80" style="font-size:8.5px;fill:rgba(255,255,255,0.8);">Input: {label: "FEIN", section: "Business Info", form: "ACORD 125"}</text>
+            <text x="40" y="96" style="font-size:8.5px;fill:rgba(255,255,255,0.8);">Output: {category: "identification", sub: "tax_identifier", confidence: 0.98}</text>
+            <text x="40" y="112" style="font-size:7px;fill:#c7d2fe;">RAG context: insurance_ontology.tax_identifiers, similar_fields from vector search</text>
+
+            <!-- Arrow -->
+            <path d="M 420 70 L 450 70" stroke="#a78bfa" stroke-width="2" marker-end="url(#a2)"/>
+
+            <!-- Step 2 -->
+            <rect x="455" y="20" width="430" height="100" rx="10" fill="url(#pp)" opacity="0.85"/>
+            <text x="475" y="42" style="font-size:9px;font-weight:700;fill:#c7d2fe;">PROMPT 2: Mapping with Chain-of-Thought</text>
+            <text x="475" y="62" style="font-size:10px;font-weight:600;fill:#fff;">"Map to canonical schema. Show reasoning step-by-step:"</text>
+            <text x="475" y="80" style="font-size:8.5px;fill:rgba(255,255,255,0.8);">Input: {field, category, canonical_candidates (from vector search)}</text>
+            <text x="475" y="96" style="font-size:8.5px;fill:rgba(255,255,255,0.8);">Output: {mapped_to: "federal_tax_id", reasoning: "FEIN = Federal Employer</text>
+            <text x="475" y="112" style="font-size:8.5px;fill:rgba(255,255,255,0.8);">Identification Number. Matches canonical field 'federal_tax_id'. Confirmed by 3</text>
+            <text x="475" y="122" style="font-size:7px;fill:#c7d2fe;">similar approved mappings in vector store."</text>
+
+            <!-- Arrow down -->
+            <path d="M 670 125 L 670 155" stroke="#a78bfa" stroke-width="2" marker-end="url(#a2)"/>
+
+            <!-- Step 3 -->
+            <rect x="455" y="160" width="430" height="90" rx="10" fill="#fef3c7" stroke="#fcd34d"/>
+            <text x="475" y="182" style="font-size:9px;font-weight:700;fill:#92400e;">PROMPT 3: Self-Verification (different model or temperature)</text>
+            <text x="475" y="202" style="font-size:10px;font-weight:600;fill:#78350f;">"Review this mapping. Is the reasoning sound?"</text>
+            <text x="475" y="220" style="font-size:8.5px;fill:#a16207;">Input: {original_field, proposed_mapping, reasoning}</text>
+            <text x="475" y="236" style="font-size:8.5px;fill:#a16207;">Output: {verified: true, adjusted_confidence: 0.96, issues: []}</text>
+
+            <!-- Arrow down -->
+            <path d="M 670 250 L 670 280" stroke="#a78bfa" stroke-width="2" marker-end="url(#a2)"/>
+
+            <!-- Step 4 -->
+            <rect x="455" y="285" width="430" height="60" rx="10" fill="#d1fae5" stroke="#86efac"/>
+            <text x="475" y="307" style="font-size:9px;font-weight:700;fill:#065f46;">PROMPT 4: Granularity Detection (if applicable)</text>
+            <text x="475" y="325" style="font-size:10px;font-weight:600;fill:#064e3b;">"Is this field a parent/child of existing fields? Build hierarchy."</text>
+
+            <!-- Left side: context -->
+            <rect x="20" y="155" width="400" height="195" rx="10" fill="#f0f9ff" stroke="#bae6fd"/>
+            <text x="40" y="178" style="font-size:9px;font-weight:700;fill:#0c4a6e;">RAG CONTEXT PROVIDED TO EACH PROMPT:</text>
+
+            <text x="40" y="200" style="font-size:9px;font-weight:600;fill:#075985;">&#128204; Insurance Ontology</text>
+            <text x="40" y="215" style="font-size:8px;fill:#0369a1;">ACORD data standards, LOB-specific term glossary,</text>
+            <text x="40" y="228" style="font-size:8px;fill:#0369a1;">field type definitions</text>
+
+            <text x="40" y="248" style="font-size:9px;font-weight:600;fill:#075985;">&#128204; Similar Approved Mappings (Vector Search)</text>
+            <text x="40" y="263" style="font-size:8px;fill:#0369a1;">Top 5 most similar field→canonical pairs already</text>
+            <text x="40" y="276" style="font-size:8px;fill:#0369a1;">approved by humans. "FEIN→federal_tax_id (verified)"</text>
+
+            <text x="40" y="296" style="font-size:9px;font-weight:600;fill:#075985;">&#128204; Canonical Schema (current)</text>
+            <text x="40" y="311" style="font-size:8px;fill:#0369a1;">All field definitions with descriptions &amp; hierarchy.</text>
+            <text x="40" y="324" style="font-size:8px;fill:#0369a1;">LLM must pick from this list — cannot invent fields.</text>
+
+            <text x="40" y="344" style="font-size:9px;font-weight:600;fill:#075985;">&#128204; Form Context</text>
+            <text x="40" y="359" style="font-size:8px;fill:#0369a1;">Section header, nearby fields, form LOB, field type</text>
+
+            <!-- Bottom note -->
+            <rect x="20" y="375" width="860" height="36" rx="8" fill="#f9fafb" stroke="#e5e7eb"/>
+            <text x="450" y="398" style="font-size:10px;font-weight:600;fill:#4b5563;text-anchor:middle;">Total: 4 LLM calls per field. ~80 fields/form = ~320 calls/form. At ~$0.01/call (GPT-4o-mini) = ~$3.20 per new form.</text>
+        </svg>
+    </div>
+
+    <h3>Why This Beats Traditional ML Matching</h3>
+    <div class="tw">
+        <table>
+            <thead><tr><th>Scenario</th><th>Traditional (Embeddings + Rules)</th><th>LLM-Native (This Approach)</th></tr></thead>
+            <tbody>
+                <tr><td>"FT" in a table header</td><td>Fails — "FT" is too short for meaningful embedding</td><td>&#9989; Reads table context: "FT next to PT, Payroll section" → <code>employee_count_fulltime</code></td></tr>
+                <tr><td>"Tax ID (SSN if Sole Prop)"</td><td>Maps to one field — can't handle conditional</td><td>&#9989; Outputs conditional mapping with reasoning</td></tr>
+                <tr><td>Brand new carrier form, never seen</td><td>0% auto-mapping — needs manual work</td><td>&#9989; Zero-shot mapping from LLM's training knowledge. ~60-70% accuracy even on first try</td></tr>
+                <tr><td>"OSHA Experience Modification Rate"</td><td>Needs synonym entry + embedding for "EMR"</td><td>&#9989; Already knows EMR = Experience Mod = OSHA rate from training data</td></tr>
+                <tr><td>Adding a new country field</td><td>Need to retrain embedding model</td><td>&#9989; Just add to canonical schema + description. LLM adapts immediately via RAG</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h3>Continuous Learning Loop</h3>
+    <div class="dia">
+        <h4>AI Improvement Flywheel</h4>
+        <svg viewBox="0 0 600 300" style="font-family:'Segoe UI',sans-serif;">
+            <!-- Circle path -->
+            <circle cx="300" cy="150" r="120" fill="none" stroke="#e5e7eb" stroke-width="2"/>
+            <!-- Nodes on circle -->
+            <rect x="255" y="15" width="90" height="36" rx="6" fill="#6366f1"/><text x="300" y="38" style="font-size:9px;font-weight:600;fill:#fff;text-anchor:middle;">New Form</text>
+            <rect x="395" y="72" width="115" height="36" rx="6" fill="#6366f1"/><text x="452" y="96" style="font-size:9px;font-weight:600;fill:#fff;text-anchor:middle;">LLM Maps Fields</text>
+            <rect x="395" y="192" width="120" height="36" rx="6" fill="#f59e0b"/><text x="455" y="216" style="font-size:9px;font-weight:600;fill:#fff;text-anchor:middle;">Human Reviews</text>
+            <rect x="240" y="248" width="120" height="36" rx="6" fill="#059669"/><text x="300" y="272" style="font-size:9px;font-weight:600;fill:#fff;text-anchor:middle;">Corrections Saved</text>
+            <rect x="80" y="192" width="145" height="36" rx="6" fill="#0891b2"/><text x="153" y="216" style="font-size:9px;font-weight:600;fill:#fff;text-anchor:middle;">RAG Store Updated</text>
+            <rect x="80" y="72" width="145" height="36" rx="6" fill="#7c3aed"/><text x="153" y="96" style="font-size:9px;font-weight:600;fill:#fff;text-anchor:middle;">Better Next Mapping</text>
+            <!-- Arrows -->
+            <path d="M 320 51 C 370 60, 400 70, 395 80" fill="none" stroke="#a78bfa" stroke-width="2" marker-end="url(#a2)"/>
+            <path d="M 440 108 C 450 140, 450 170, 445 190" fill="none" stroke="#a78bfa" stroke-width="2" marker-end="url(#a2)"/>
+            <path d="M 395 215 C 380 230, 360 248, 355 252" fill="none" stroke="#a78bfa" stroke-width="2" marker-end="url(#a2)"/>
+            <path d="M 240 268 C 200 268, 170 240, 165 228" fill="none" stroke="#a78bfa" stroke-width="2" marker-end="url(#a2)"/>
+            <path d="M 145 192 C 140 160, 140 120, 145 108" fill="none" stroke="#a78bfa" stroke-width="2" marker-end="url(#a2)"/>
+            <path d="M 225 82 C 240 65, 255 55, 260 50" fill="none" stroke="#a78bfa" stroke-width="2" marker-end="url(#a2)"/>
+            <!-- Center text -->
+            <text x="300" y="145" style="font-size:11px;font-weight:700;fill:#374151;text-anchor:middle;">Each human</text>
+            <text x="300" y="162" style="font-size:11px;font-weight:700;fill:#374151;text-anchor:middle;">correction makes</text>
+            <text x="300" y="179" style="font-size:11px;font-weight:700;fill:#6366f1;text-anchor:middle;">AI smarter</text>
+        </svg>
+    </div>
+</section>
+
+<!-- ═════════════════════════════════════════ -->
+<!-- TECH STACK                               -->
+<!-- ═════════════════════════════════════════ -->
+<section class="section" id="stack">
+    <div class="sec-head">
+        <div class="sec-icon" style="background:var(--c-light);color:var(--c)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></svg></div>
+        <h2>Technology Stack</h2>
+    </div>
+
+    <div class="tw">
+        <table>
+            <thead><tr><th>Layer</th><th>Technology</th><th>Why</th></tr></thead>
+            <tbody>
+                <tr><td><span class="tag p">Frontend</span></td><td>React + TypeScript</td><td>Component-based, rapid UI iteration</td></tr>
+                <tr><td><span class="tag g">Backend</span></td><td>Python (FastAPI)</td><td>Native ML/AI library support, async, typed</td></tr>
+                <tr><td><span class="tag b">Database</span></td><td>PostgreSQL 16 + pgvector</td><td>Relational + vector embeddings in one DB</td></tr>
+                <tr><td><span class="tag c">Cache</span></td><td>Redis</td><td>LLM response cache, sessions, rate limiting</td></tr>
+                <tr><td><span class="tag p">Cloud LLM</span></td><td>GPT-4o-mini (mapping), GPT-4o (complex)</td><td>Best accuracy for structure understanding, enterprise BAA</td></tr>
+                <tr><td><span class="tag g">Local LLM</span></td><td>Llama 3 8B (via Ollama/vLLM)</td><td>PII-safe, on-premise, copilot &amp; validation</td></tr>
+                <tr><td><span class="tag o">Vision</span></td><td>GPT-4V / Document Intelligence</td><td>PDF → structured field extraction</td></tr>
+                <tr><td><span class="tag b">Embeddings</span></td><td>text-embedding-3-small (OpenAI)</td><td>RAG retrieval, field similarity</td></tr>
+                <tr><td><span class="tag c">Orchestration</span></td><td>LangChain / LangGraph</td><td>Multi-step prompt chains, tool use, guardrails</td></tr>
+                <tr><td><span class="tag p">PDF</span></td><td>PyPDF2 + reportlab</td><td>PDF overlay, form filling</td></tr>
+                <tr><td><span class="tag g">Queue</span></td><td>Celery + Redis</td><td>Async AI pipelines, form ingestion</td></tr>
+                <tr><td><span class="tag o">Monitoring</span></td><td>LangSmith / Langfuse</td><td>LLM observability, prompt tracing, cost tracking</td></tr>
+                <tr><td><span class="tag b">Infra</span></td><td>AWS (ECS + GPU instance for local LLM)</td><td>Managed containers, scalable</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="co warn">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 0a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v4a1 1 0 102 0V3a1 1 0 00-1-1z"/></svg>
+        <div><p><strong>Cost Estimate (Monthly):</strong> Cloud LLM for mapping: ~$200-400 (one-time per form, amortized). Local LLM GPU (g5.xlarge): ~$600/mo. Redis, Postgres, S3: ~$200/mo. <strong>Total: ~$1,000-1,200/mo</strong> — well within startup budget for a platform serving 500 brokers.</p></div>
+    </div>
+</section>
+
+</main>
+
+<footer class="footer">
+    <p><strong>Commercial Insurance Application Unification Platform — AI-Native Solution</strong></p>
+    <p>Vikash Pydisetti &middot; March 2026</p>
+    <p style="margin-top:8px;font-size:0.78rem;">The principle: <em>Let AI understand the forms. Let code execute the work. Let humans verify the critical decisions.</em></p>
+</footer>
+
+<!-- Print / PDF Button -->
+<button class="print-btn" onclick="window.print()" title="Save as PDF: use browser's Print → Save as PDF">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+    Export as PDF
+</button>
+
+<script>
+function switchTab(e, id) {
+    const p = e.target.closest('.tabs').parentElement;
+    p.querySelectorAll('.tab-b').forEach(b => b.classList.remove('active'));
+    p.querySelectorAll('.tab-c').forEach(c => c.classList.remove('active'));
+    e.target.classList.add('active');
+    document.getElementById(id).classList.add('active');
+}
+const secs = document.querySelectorAll('.section');
+const links = document.querySelectorAll('.nav-link');
+function updateNav() {
+    let cur = '';
+    secs.forEach(s => { if (window.pageYOffset >= s.offsetTop - 90) cur = s.id; });
+    links.forEach(l => { l.classList.remove('active'); if (l.dataset.section === cur) l.classList.add('active'); });
+}
+window.addEventListener('scroll', updateNav);
+updateNav();
+</script>
+</body>
+</html>
